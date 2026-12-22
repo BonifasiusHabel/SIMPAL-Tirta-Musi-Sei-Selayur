@@ -1,0 +1,110 @@
+{
+  "_keterangan": "DATA CONTOH fiktif untuk pengembangan dan pengujian. Bukan data pelanggan, tarif, atau parameter SCADA asli.",
+  "users": [
+    {
+      "username": "admin.contoh",
+      "full_name": "Admin Contoh",
+      "role_code": "ADMIN"
+    },
+    {
+      "username": "operator.contoh",
+      "full_name": "Operator Contoh",
+      "role_code": "OPERATOR"
+    },
+    {
+      "username": "pengawas.contoh",
+      "full_name": "Pengawas Contoh",
+      "role_code": "PENGAWAS"
+    }
+  ],
+  "service_areas": [
+    {
+      "code": "WIL-CONTOH-01",
+      "name": "Wilayah Contoh Satu"
+    }
+  ],
+  "vehicle_fleets": [
+    {
+      "code": "ARM-CONTOH-01",
+      "plate_number": "BG 0000 CONTOH",
+      "status": "AKTIF"
+    }
+  ],
+  "waste_types": [
+    {
+      "code": "LIMBAH-CONTOH",
+      "name": "Jenis Limbah Contoh"
+    }
+  ],
+  "complaint_categories": [
+    {
+      "code": "KELUHAN-CONTOH",
+      "name": "Kategori Keluhan Contoh",
+      "default_priority": "SEDANG",
+      "sla_hours": null
+    }
+  ],
+  "tariff_configs": [
+    {
+      "code": "TARIF-MENUNGGU-VALIDASI",
+      "name": "Tarif menunggu dokumen resmi",
+      "service_type": "PIHAK_KETIGA",
+      "base_amount": null,
+      "tax_percent": null,
+      "status": "MENUNGGU_VALIDASI"
+    }
+  ],
+  "customers": [
+    {
+      "customer_code": "PLG-CONTOH-001",
+      "full_name": "Pelanggan Contoh Satu",
+      "identity_number": null,
+      "phone_number": null,
+      "address": "Alamat Contoh",
+      "customer_status": "PELANGGAN",
+      "latitude": null,
+      "longitude": null
+    },
+    {
+      "customer_code": "PLG-CONTOH-002",
+      "full_name": "Calon Pelanggan Contoh Dua",
+      "identity_number": null,
+      "phone_number": null,
+      "address": "Alamat Contoh Dua",
+      "customer_status": "CALON",
+      "latitude": null,
+      "longitude": null
+    }
+  ],
+  "third_party_companies": [
+    {
+      "company_code": "PTK-CONTOH-001",
+      "name": "Perusahaan Contoh"
+    }
+  ],
+  "assets": [
+    {
+      "asset_code": "ASET-CONTOH-001",
+      "name": "Aset Contoh",
+      "source_system": "MANUAL",
+      "status": "AKTIF"
+    }
+  ],
+  "scada_points": [
+    {
+      "point_code": "SCADA-CONTOH-001",
+      "parameter_name": "Parameter Contoh Menunggu Operator",
+      "unit": null,
+      "min_normal_value": null,
+      "max_normal_value": null
+    }
+  ],
+  "manholes": [
+    {
+      "manhole_code": "MH-CONTOH-001",
+      "condition_status": "BELUM_DIPERIKSA",
+      "update_status": "BELUM_DIPERBARUI",
+      "source_system": "SISTEM"
+    }
+  ]
+}

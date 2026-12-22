@@ -1,0 +1,2324 @@
+openapi: 3.0.3
+info:
+  title: API Sistem Informasi IPAL Perumda Tirta Musi
+  version: 0.2.0
+  description: Draf kontrak API untuk validasi wawancara. HTTPS wajib. SCADA read-only.
+servers:
+  - url: https://contoh.internal/api
+    description: Contoh alamat, diganti alamat resmi perusahaan
+security:
+  - sessionAuth: []
+paths:
+  /auth/login:
+    post:
+      summary: Masuk sistem
+      description: Peran Semua. Kebutuhan FR-UMUM-01.
+      operationId: POST__auth_login
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /auth/logout:
+    post:
+      summary: Keluar sistem
+      description: Peran Semua. Kebutuhan FR-UMUM-01.
+      operationId: POST__auth_logout
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /auth/me:
+    get:
+      summary: Profil dan peran pengguna masuk
+      description: Peran Semua. Kebutuhan FR-UMUM-02.
+      operationId: GET__auth_me
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /auth/change-password:
+    post:
+      summary: Ganti kata sandi sendiri
+      description: Peran Semua. Kebutuhan FR-ADM-05.
+      operationId: POST__auth_change_password
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /dashboard/summary:
+    get:
+      summary: Ringkasan dashboard per periode
+      description: Peran Semua sesuai hak. Kebutuhan FR-DASH-01.
+      operationId: GET__dashboard_summary
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /dashboard/schedules/today:
+    get:
+      summary: Jadwal penyedotan hari ini
+      description: Peran Semua sesuai hak. Kebutuhan FR-DASH-02.
+      operationId: GET__dashboard_schedules_today
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /dashboard/trends:
+    get:
+      summary: Grafik tren layanan keluhan pembuangan
+      description: Peran Pengawas Pimpinan Admin. Kebutuhan FR-DASH-06.
+      operationId: GET__dashboard_trends
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /customers:
+    get:
+      summary: Daftar pelanggan
+      description: Peran CS Pengawas Admin Operator lihat. Kebutuhan FR-PLG-01.
+      operationId: GET__customers
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+    post:
+      summary: Tambah pelanggan atau calon pelanggan
+      description: Peran CS Admin. Kebutuhan FR-PLG-01.
+      operationId: POST__customers
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /customers/{id}:
+    get:
+      summary: Rincian dan riwayat pelanggan
+      description: Peran Sesuai hak, data pribadi tersamar. Kebutuhan FR-PLG-05.
+      operationId: GET__customers__id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+    patch:
+      summary: Ubah pelanggan
+      description: Peran CS Admin. Kebutuhan FR-PLG-01.
+      operationId: PATCH__customers__id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /customers/{id}/deactivate:
+    post:
+      summary: Nonaktifkan pelanggan beralasan
+      description: Peran CS Admin. Kebutuhan FR-UMUM-05.
+      operationId: POST__customers__id__deactivate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /customers/{id}/convert:
+    post:
+      summary: Calon pelanggan menjadi pelanggan
+      description: Peran CS Pengawas. Kebutuhan FR-PLG-06.
+      operationId: POST__customers__id__convert
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /customers/duplicates:
+    get:
+      summary: Periksa kemiripan pelanggan
+      description: Peran CS Admin. Kebutuhan FR-PLG-03.
+      operationId: GET__customers_duplicates
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /service-requests:
+    get:
+      summary: Daftar pengajuan penyedotan
+      description: Peran CS Pengawas Petugas terbatas. Kebutuhan FR-L2T-01.
+      operationId: GET__service_requests
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+    post:
+      summary: Catat pengajuan penyedotan
+      description: Peran CS. Kebutuhan FR-L2T-01.
+      operationId: POST__service_requests
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /service-requests/{id}:
+    get:
+      summary: Rincian pengajuan
+      description: Peran Sesuai hak. Kebutuhan FR-L2T-01.
+      operationId: GET__service_requests__id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /service-requests/{id}/verify:
+    post:
+      summary: Verifikasi pengajuan
+      description: Peran Pengawas. Kebutuhan FR-L2T-02.
+      operationId: POST__service_requests__id__verify
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /desludging-schedules:
+    get:
+      summary: Daftar jadwal penyedotan
+      description: Peran Pengawas Petugas CS. Kebutuhan FR-L2T-03.
+      operationId: GET__desludging_schedules
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+    post:
+      summary: Buat jadwal armada dan petugas
+      description: Peran Pengawas. Kebutuhan FR-L2T-03.
+      operationId: POST__desludging_schedules
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /desludging-schedules/{id}/status:
+    patch:
+      summary: Perbarui status pekerjaan dan bukti
+      description: Peran Petugas Pengawas. Kebutuhan FR-L2T-04.
+      operationId: PATCH__desludging_schedules__id__status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /desludging-schedules/{id}/confirm:
+    post:
+      summary: Konfirmasi hasil penyedotan
+      description: Peran Pengawas. Kebutuhan FR-L2T-05.
+      operationId: POST__desludging_schedules__id__confirm
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /desludging-schedules/{id}/reschedule:
+    post:
+      summary: Jadwal ulang atau batal beralasan
+      description: Peran Pengawas. Kebutuhan FR-L2T-08.
+      operationId: POST__desludging_schedules__id__reschedule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /desludging-schedules/reminders:
+    get:
+      summary: Pengingat penyedotan berkala
+      description: Peran Pengawas CS. Kebutuhan FR-L2T-06.
+      operationId: GET__desludging_schedules_reminders
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /third-party-companies:
+    get:
+      summary: Daftar perusahaan pihak ketiga
+      description: Peran Operator Pengawas Admin. Kebutuhan FR-LPK-06.
+      operationId: GET__third_party_companies
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+    post:
+      summary: Tambah perusahaan pihak ketiga
+      description: Peran Operator Admin. Kebutuhan FR-LPK-06.
+      operationId: POST__third_party_companies
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /waste-disposals:
+    get:
+      summary: Daftar pembuangan limbah
+      description: Peran Operator Pengawas Admin. Kebutuhan FR-LPK-01.
+      operationId: GET__waste_disposals
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+    post:
+      summary: Catat pembuangan dan hitung bayar
+      description: Peran Operator. Kebutuhan FR-LPK-02.
+      operationId: POST__waste_disposals
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /waste-disposals/{id}:
+    get:
+      summary: Rincian pembuangan
+      description: Peran Operator Pengawas Admin. Kebutuhan FR-LPK-01.
+      operationId: GET__waste_disposals__id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /waste-disposals/{id}/cancel:
+    post:
+      summary: Batalkan transaksi beralasan
+      description: Peran Operator dengan persetujuan Pengawas. Kebutuhan FR-LPK-04.
+      operationId: POST__waste_disposals__id__cancel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /waste-disposals/{id}/receipt:
+    post:
+      summary: Terbitkan kwitansi
+      description: Peran Operator. Kebutuhan FR-LPK-03.
+      operationId: POST__waste_disposals__id__receipt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /receipts/{id}/print:
+    get:
+      summary: Data cetak kwitansi, cetak ulang sebagai salinan
+      description: Peran Operator Pengawas Admin. Kebutuhan FR-LPK-03.
+      operationId: GET__receipts__id__print
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /waste-disposals/recap:
+    get:
+      summary: Rekap harian dan bulanan
+      description: Peran Operator Pengawas Pimpinan. Kebutuhan FR-LPK-05.
+      operationId: GET__waste_disposals_recap
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /surveys:
+    get:
+      summary: Daftar survei
+      description: Peran Surveyor terbatas Pengawas CS. Kebutuhan FR-SRV-01.
+      operationId: GET__surveys
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+    post:
+      summary: Buat survei atau draf
+      description: Peran Surveyor. Kebutuhan FR-SRV-06.
+      operationId: POST__surveys
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /surveys/{id}:
+    get:
+      summary: Rincian survei
+      description: Peran Sesuai hak. Kebutuhan FR-SRV-02.
+      operationId: GET__surveys__id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+    patch:
+      summary: Perbarui survei
+      description: Peran Surveyor Pengawas. Kebutuhan FR-SRV-01.
+      operationId: PATCH__surveys__id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /surveys/{id}/review:
+    post:
+      summary: Periksa survei dan tindak lanjut
+      description: Peran Pengawas. Kebutuhan FR-SRV-04.
+      operationId: POST__surveys__id__review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /imports/mwater:
+    post:
+      summary: Impor data survei mWater
+      description: Peran Admin Pengawas. Kebutuhan FR-SRV-05.
+      operationId: POST__imports_mwater
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /complaints:
+    get:
+      summary: Daftar tiket keluhan
+      description: Peran CS Pengawas Petugas terbatas. Kebutuhan FR-KLH-01.
+      operationId: GET__complaints
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+    post:
+      summary: Catat keluhan
+      description: Peran CS. Kebutuhan FR-KLH-01.
+      operationId: POST__complaints
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /complaints/{id}:
+    get:
+      summary: Rincian dan riwayat keluhan
+      description: Peran Sesuai hak. Kebutuhan FR-KLH-03.
+      operationId: GET__complaints__id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /complaints/{id}/assign:
+    post:
+      summary: Tugaskan keluhan
+      description: Peran CS Pengawas. Kebutuhan FR-KLH-02.
+      operationId: POST__complaints__id__assign
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /complaints/{id}/actions:
+    post:
+      summary: Catat tindakan dan status
+      description: Peran Petugas CS Pengawas. Kebutuhan FR-KLH-03.
+      operationId: POST__complaints__id__actions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /complaints/{id}/close:
+    post:
+      summary: Konfirmasi dan tutup keluhan
+      description: Peran CS Pengawas. Kebutuhan FR-KLH-04.
+      operationId: POST__complaints__id__close
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /complaints/{id}/reopen:
+    post:
+      summary: Buka kembali keluhan beralasan
+      description: Peran CS Pengawas. Kebutuhan FR-KLH-04.
+      operationId: POST__complaints__id__reopen
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /assets:
+    get:
+      summary: Daftar aset SIMAS
+      description: Peran Operator Pengawas Admin. Kebutuhan FR-AST-01.
+      operationId: GET__assets
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /assets/{id}:
+    get:
+      summary: Rincian aset dan riwayat
+      description: Peran Operator Pengawas Admin. Kebutuhan FR-AST-02.
+      operationId: GET__assets__id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /assets/{id}/maintenance-logs:
+    post:
+      summary: Catat gangguan atau pemeliharaan
+      description: Peran Operator. Kebutuhan FR-AST-02.
+      operationId: POST__assets__id__maintenance_logs
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /imports/simas:
+    post:
+      summary: Impor atau sinkron aset SIMAS
+      description: Peran Admin Operator. Kebutuhan FR-AST-01.
+      operationId: POST__imports_simas
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /scada/readings/latest:
+    get:
+      summary: Bacaan SCADA terakhir
+      description: Peran Operator Pengawas Pimpinan ringkas. Kebutuhan FR-DASH-05.
+      operationId: GET__scada_readings_latest
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /scada/readings:
+    get:
+      summary: Daftar bacaan SCADA per periode
+      description: Peran Operator Pengawas. Kebutuhan FR-AST-03.
+      operationId: GET__scada_readings
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /scada/imports:
+    post:
+      summary: Impor bacaan SCADA read-only
+      description: Peran Adapter atau Admin. Kebutuhan FR-AST-03.
+      operationId: POST__scada_imports
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /scada/alerts:
+    get:
+      summary: Peringatan data SCADA
+      description: Peran Operator Pengawas. Kebutuhan FR-AST-05.
+      operationId: GET__scada_alerts
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /operational-notes:
+    post:
+      summary: Catatan operasional harian
+      description: Peran Operator. Kebutuhan FR-AST-06.
+      operationId: POST__operational_notes
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /map/layers:
+    get:
+      summary: Lapisan peta pipa manhole pelanggan keluhan
+      description: Peran Sesuai hak. Kebutuhan FR-PETA-01.
+      operationId: GET__map_layers
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /pipe-segments:
+    get:
+      summary: Daftar dan cari segmen pipa
+      description: Peran Sesuai hak. Kebutuhan FR-PETA-02.
+      operationId: GET__pipe_segments
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /manholes:
+    get:
+      summary: Daftar dan cari manhole
+      description: Peran Sesuai hak. Kebutuhan FR-PETA-02.
+      operationId: GET__manholes
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /manholes/{id}:
+    get:
+      summary: Rincian manhole
+      description: Peran Sesuai hak. Kebutuhan FR-PETA-03.
+      operationId: GET__manholes__id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+    patch:
+      summary: Perbarui kondisi manhole
+      description: Peran Petugas berhak Operator Pengawas. Kebutuhan FR-PETA-03.
+      operationId: PATCH__manholes__id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /imports/webgis:
+    post:
+      summary: Impor data WebGIS PTM
+      description: Peran Admin. Kebutuhan FR-PETA-01.
+      operationId: POST__imports_webgis
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /reports/{reportType}:
+    get:
+      summary: Laporan per modul dan periode
+      description: Peran Sesuai hak. Kebutuhan FR-LAP-01.
+      operationId: GET__reports__reportType
+      parameters:
+        - name: reportType
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /reports/{reportType}/export:
+    get:
+      summary: Ekspor Excel atau PDF
+      description: Peran Sesuai hak. Kebutuhan FR-LAP-02.
+      operationId: GET__reports__reportType__export
+      parameters:
+        - name: reportType
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /imports/excel:
+    post:
+      summary: Impor Excel dengan pratinjau
+      description: Peran Admin Pengawas. Kebutuhan FR-LAP-01.
+      operationId: POST__imports_excel
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /imports/{id}/errors:
+    get:
+      summary: Laporan kesalahan impor
+      description: Peran Admin Pengawas. Kebutuhan FR-LAP-01.
+      operationId: GET__imports__id__errors
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /users:
+    get:
+      summary: Daftar pengguna
+      description: Peran Admin. Kebutuhan FR-ADM-01.
+      operationId: GET__users
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+    post:
+      summary: Buat pengguna
+      description: Peran Admin. Kebutuhan FR-ADM-01.
+      operationId: POST__users
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /users/{id}:
+    patch:
+      summary: Ubah peran dan status pengguna
+      description: Peran Admin. Kebutuhan FR-ADM-01.
+      operationId: PATCH__users__id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /users/{id}/reset-password:
+    post:
+      summary: Atur ulang kata sandi
+      description: Peran Admin. Kebutuhan FR-ADM-05.
+      operationId: POST__users__id__reset_password
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /reference-data/{type}:
+    get:
+      summary: Data referensi
+      description: Peran Semua sesuai hak. Kebutuhan FR-ADM-02.
+      operationId: GET__reference_data__type
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+    post:
+      summary: Tambah data referensi
+      description: Peran Admin. Kebutuhan FR-ADM-02.
+      operationId: POST__reference_data__type
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /audit-logs:
+    get:
+      summary: Audit log
+      description: Peran Admin Pengawas lihat. Kebutuhan FR-ADM-03.
+      operationId: GET__audit_logs
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /notifications:
+    get:
+      summary: Pemberitahuan pengguna
+      description: Peran Semua. Kebutuhan FR-UMUM-06.
+      operationId: GET__notifications
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /attachments:
+    post:
+      summary: Unggah foto atau berkas
+      description: Peran Sesuai hak entitas. Kebutuhan FR-SRV-02.
+      operationId: POST__attachments
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+  /backups:
+    post:
+      summary: Jalankan pencadangan
+      description: Peran Admin. Kebutuhan FR-ADM-04.
+      operationId: POST__backups
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+    get:
+      summary: Riwayat pencadangan
+      description: Peran Admin. Kebutuhan FR-ADM-04.
+      operationId: GET__backups
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Isian salah
+        '401':
+          description: Belum masuk
+        '403':
+          description: Tidak berhak
+        '404':
+          description: Tidak ditemukan
+        '409':
+          description: Bentrok data atau jadwal
+        '422':
+          description: Aturan bisnis dilanggar
+components:
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: session
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: true
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    ApiError:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
