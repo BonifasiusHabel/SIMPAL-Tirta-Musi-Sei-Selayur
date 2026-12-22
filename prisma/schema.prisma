@@ -13,12 +13,12 @@ datasource db {
 
 // Akun pengguna perorangan dan peran
 model Users {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  username                     String @db.NVarChar(255) @unique @map("username")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  username                     String @db.NVarChar(100) @unique @map("username")
   fullName                     String @db.NVarChar(255) @map("full_name")
   email                        String? @db.NVarChar(255) @map("email") // Filtered unique index (WHERE email IS NOT NULL) pada SQL DDL
   passwordHash                 String @db.NVarChar(255) @map("password_hash")
-  roleCode                     String @db.NVarChar(255) @map("role_code")
+  roleCode                     String @db.NVarChar(50) @map("role_code")
   isActive                     Boolean @default(true) @map("is_active")
   failedLoginAttempts          Int @default(0) @map("failed_login_attempts")
   lockedUntil                  DateTime? @db.DateTime2 @map("locked_until")
@@ -68,13 +68,13 @@ model Users {
 
 // Sesi aktif pengguna di server untuk idle timeout dan pencabutan akses instan
 model UserSessions {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
   userId                       String @db.UniqueIdentifier @map("user_id")
   tokenHash                    String @db.NVarChar(255) @unique @map("token_hash")
   expiresAt                    DateTime @db.DateTime2 @map("expires_at")
   lastActivityAt               DateTime @db.DateTime2 @default(now()) @map("last_activity_at")
   revokedAt                    DateTime? @db.DateTime2 @map("revoked_at")
-  ipAddress                    String? @db.NVarChar(255) @map("ip_address")
+  ipAddress                    String? @db.NVarChar(100) @map("ip_address")
   userAgent                    String? @db.NVarChar(255) @map("user_agent")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
   userRel                      Users @relation("user_sessions_user_id", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -86,8 +86,8 @@ model UserSessions {
 
 // Wilayah layanan referensi
 model ServiceAreas {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  code                         String @db.NVarChar(255) @unique @map("code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  code                         String @db.NVarChar(100) @unique @map("code")
   name                         String @db.NVarChar(255) @map("name")
   description                  String? @db.NVarChar(Max) @map("description")
   isActive                     Boolean @default(true) @map("is_active")
@@ -102,12 +102,12 @@ model ServiceAreas {
 
 // Armada penyedotan referensi
 model VehicleFleets {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  code                         String @db.NVarChar(255) @unique @map("code")
-  plateNumber                  String @db.NVarChar(255) @map("plate_number")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  code                         String @db.NVarChar(100) @unique @map("code")
+  plateNumber                  String @db.NVarChar(50) @map("plate_number")
   vehicleType                  String? @db.NVarChar(255) @map("vehicle_type")
   capacityLiter                Decimal? @db.Decimal(18, 4) @map("capacity_liter")
-  status                       String @db.NVarChar(255) @map("status")
+  status                       String @db.NVarChar(50) @map("status")
   isActive                     Boolean @default(true) @map("is_active")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
   updatedAt                    DateTime @db.DateTime2 @updatedAt @map("updated_at")
@@ -119,8 +119,8 @@ model VehicleFleets {
 
 // Jenis limbah referensi
 model WasteTypes {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  code                         String @db.NVarChar(255) @unique @map("code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  code                         String @db.NVarChar(100) @unique @map("code")
   name                         String @db.NVarChar(255) @map("name")
   description                  String? @db.NVarChar(Max) @map("description")
   isActive                     Boolean @default(true) @map("is_active")
@@ -133,10 +133,10 @@ model WasteTypes {
 
 // Kategori keluhan referensi
 model ComplaintCategories {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  code                         String @db.NVarChar(255) @unique @map("code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  code                         String @db.NVarChar(100) @unique @map("code")
   name                         String @db.NVarChar(255) @map("name")
-  defaultPriority              String @db.NVarChar(255) @map("default_priority")
+  defaultPriority              String @db.NVarChar(50) @map("default_priority")
   slaHours                     Int?  @map("sla_hours")
   isActive                     Boolean @default(true) @map("is_active")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
@@ -148,16 +148,16 @@ model ComplaintCategories {
 
 // Konfigurasi tarif dan pajak, nilai menunggu dokumen resmi
 model TariffConfigs {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  code                         String @db.NVarChar(255) @unique @map("code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  code                         String @db.NVarChar(100) @unique @map("code")
   name                         String @db.NVarChar(255) @map("name")
-  serviceType                  String @db.NVarChar(255) @map("service_type")
-  calculationBasis             String? @db.NVarChar(255) @map("calculation_basis")
+  serviceType                  String @db.NVarChar(50) @map("service_type")
+  calculationBasis             String? @db.NVarChar(100) @map("calculation_basis")
   baseAmount                   BigInt?  @map("base_amount")
   taxPercent                   Decimal? @db.Decimal(18, 4) @map("tax_percent")
   effectiveFrom                DateTime? @db.Date @map("effective_from")
   effectiveTo                  DateTime? @db.Date @map("effective_to")
-  status                       String @db.NVarChar(255) @map("status")
+  status                       String @db.NVarChar(50) @map("status")
   sourceDocument               String? @db.NVarChar(255) @map("source_document")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
   updatedAt                    DateTime @db.DateTime2 @updatedAt @map("updated_at")
@@ -171,8 +171,8 @@ model TariffConfigs {
 
 // Pengaturan sistem yang dapat diubah admin
 model SystemSettings {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  settingKey                   String @db.NVarChar(255) @unique @map("setting_key")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  settingKey                   String @db.NVarChar(100) @unique @map("setting_key")
   settingValue                 String? @db.NVarChar(255) @map("setting_value")
   description                  String? @db.NVarChar(Max) @map("description")
   updatedAt                    DateTime @db.DateTime2 @updatedAt @map("updated_at")
@@ -183,18 +183,18 @@ model SystemSettings {
 
 // Data induk pelanggan dan calon pelanggan
 model Customers {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  customerCode                 String @db.NVarChar(255) @unique @map("customer_code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  customerCode                 String @db.NVarChar(100) @unique @map("customer_code")
   fullName                     String @db.NVarChar(255) @map("full_name")
-  identityNumber               String? @db.NVarChar(255) @map("identity_number")
-  phoneNumber                  String? @db.NVarChar(255) @map("phone_number")
+  identityNumber               String? @db.NVarChar(100) @map("identity_number")
+  phoneNumber                  String? @db.NVarChar(100) @map("phone_number")
   address                      String @db.NVarChar(Max) @map("address")
   serviceAreaId                String? @db.UniqueIdentifier @map("service_area_id")
   latitude                     Decimal? @db.Decimal(10, 7) @map("latitude")
   longitude                    Decimal? @db.Decimal(10, 7) @map("longitude")
   location                     Unsupported("geography")?  @map("location")
-  customerStatus               String @db.NVarChar(255) @map("customer_status")
-  serviceType                  String? @db.NVarChar(255) @map("service_type")
+  customerStatus               String @db.NVarChar(50) @map("customer_status")
+  serviceType                  String? @db.NVarChar(50) @map("service_type")
   septicTankInfo               String? @db.NVarChar(Max) @map("septic_tank_info")
   notes                        String? @db.NVarChar(Max) @map("notes")
   isActive                     Boolean @default(true) @map("is_active")
@@ -216,12 +216,12 @@ model Customers {
 
 // Hasil survei calon pelanggan dan tangki septik
 model CustomerSurveys {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  surveyCode                   String @db.NVarChar(255) @unique @map("survey_code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  surveyCode                   String @db.NVarChar(100) @unique @map("survey_code")
   customerId                   String? @db.UniqueIdentifier @map("customer_id")
   surveyorId                   String? @db.UniqueIdentifier @map("surveyor_id")
   surveyDate                   DateTime @db.DateTime2 @default(now()) @map("survey_date")
-  status                       String @db.NVarChar(255) @map("status")
+  status                       String @db.NVarChar(50) @map("status")
   houseCondition               String? @db.NVarChar(Max) @map("house_condition")
   septicTankCondition          String? @db.NVarChar(Max) @map("septic_tank_condition")
   septicTankCapacityLiter      Decimal? @db.Decimal(18, 4) @map("septic_tank_capacity_liter")
@@ -233,7 +233,7 @@ model CustomerSurveys {
   reviewerId                   String? @db.UniqueIdentifier @map("reviewer_id")
   reviewedAt                   DateTime? @db.DateTime2 @map("reviewed_at")
   reviewNotes                  String? @db.NVarChar(Max) @map("review_notes")
-  sourceSystem                 String @db.NVarChar(255) @map("source_system")
+  sourceSystem                 String @db.NVarChar(50) @map("source_system")
   sourceReference              String? @db.NVarChar(255) @map("source_reference")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
   updatedAt                    DateTime @db.DateTime2 @updatedAt @map("updated_at")
@@ -251,18 +251,18 @@ model CustomerSurveys {
 
 // Pengajuan layanan lumpur tinja
 model ServiceRequests {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  requestCode                  String @db.NVarChar(255) @unique @map("request_code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  requestCode                  String @db.NVarChar(100) @unique @map("request_code")
   customerId                   String @db.UniqueIdentifier @map("customer_id")
-  serviceType                  String @db.NVarChar(255) @map("service_type")
+  serviceType                  String @db.NVarChar(50) @map("service_type")
   requestedAt                  DateTime @db.DateTime2 @default(now()) @map("requested_at")
-  channel                      String? @db.NVarChar(255) @map("channel")
+  channel                      String? @db.NVarChar(50) @map("channel")
   description                  String? @db.NVarChar(Max) @map("description")
-  verificationStatus           String @db.NVarChar(255) @map("verification_status")
+  verificationStatus           String @db.NVarChar(50) @map("verification_status")
   verifiedBy                   String? @db.UniqueIdentifier @map("verified_by")
   verifiedAt                   DateTime? @db.DateTime2 @map("verified_at")
   verificationNotes            String? @db.NVarChar(Max) @map("verification_notes")
-  status                       String @db.NVarChar(255) @map("status")
+  status                       String @db.NVarChar(50) @map("status")
   cancelReason                 String? @db.NVarChar(Max) @map("cancel_reason")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
   updatedAt                    DateTime @db.DateTime2 @updatedAt @map("updated_at")
@@ -281,13 +281,13 @@ model ServiceRequests {
 
 // Jadwal dan pelaksanaan penyedotan
 model DesludgingSchedules {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  scheduleCode                 String @db.NVarChar(255) @unique @map("schedule_code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  scheduleCode                 String @db.NVarChar(100) @unique @map("schedule_code")
   serviceRequestId             String @db.UniqueIdentifier @map("service_request_id")
   vehicleFleetId               String? @db.UniqueIdentifier @map("vehicle_fleet_id")
   scheduledStart               DateTime @db.DateTime2 @map("scheduled_start")
   scheduledEnd                 DateTime? @db.DateTime2 @map("scheduled_end")
-  status                       String @db.NVarChar(255) @map("status")
+  status                       String @db.NVarChar(50) @map("status")
   startedAt                    DateTime? @db.DateTime2 @map("started_at")
   completedAt                  DateTime? @db.DateTime2 @map("completed_at")
   volumeLiter                  Decimal? @db.Decimal(18, 4) @map("volume_liter")
@@ -315,7 +315,7 @@ model DesludgingSchedules {
 
 // Petugas pelaksana pada jadwal penyedotan
 model ScheduleOfficers {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
   desludgingScheduleId         String @db.UniqueIdentifier @map("desludging_schedule_id")
   userId                       String @db.UniqueIdentifier @map("user_id")
   assignmentRole               String? @db.NVarChar(255) @map("assignment_role")
@@ -330,11 +330,11 @@ model ScheduleOfficers {
 
 // Perusahaan swasta dan pihak ketiga
 model ThirdPartyCompanies {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  companyCode                  String @db.NVarChar(255) @unique @map("company_code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  companyCode                  String @db.NVarChar(100) @unique @map("company_code")
   name                         String @db.NVarChar(255) @map("name")
   contactPerson                String? @db.NVarChar(255) @map("contact_person")
-  phoneNumber                  String? @db.NVarChar(255) @map("phone_number")
+  phoneNumber                  String? @db.NVarChar(100) @map("phone_number")
   address                      String? @db.NVarChar(Max) @map("address")
   isActive                     Boolean @default(true) @map("is_active")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
@@ -347,9 +347,9 @@ model ThirdPartyCompanies {
 
 // Kendaraan perusahaan pihak ketiga
 model CompanyVehicles {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
   thirdPartyCompanyId          String @db.UniqueIdentifier @map("third_party_company_id")
-  plateNumber                  String @db.NVarChar(255) @map("plate_number")
+  plateNumber                  String @db.NVarChar(50) @map("plate_number")
   vehicleType                  String? @db.NVarChar(255) @map("vehicle_type")
   capacityLiter                Decimal? @db.Decimal(18, 4) @map("capacity_liter")
   isActive                     Boolean @default(true) @map("is_active")
@@ -364,8 +364,8 @@ model CompanyVehicles {
 
 // Transaksi pembuangan limbah pihak ketiga
 model WasteDisposals {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  transactionCode              String @db.NVarChar(255) @unique @map("transaction_code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  transactionCode              String @db.NVarChar(100) @unique @map("transaction_code")
   thirdPartyCompanyId          String @db.UniqueIdentifier @map("third_party_company_id")
   companyVehicleId             String? @db.UniqueIdentifier @map("company_vehicle_id")
   wasteTypeId                  String? @db.UniqueIdentifier @map("waste_type_id")
@@ -375,8 +375,8 @@ model WasteDisposals {
   baseAmount                   BigInt?  @map("base_amount")
   taxAmount                    BigInt?  @map("tax_amount")
   totalAmount                  BigInt?  @map("total_amount")
-  paymentStatus                String @db.NVarChar(255) @map("payment_status")
-  status                       String @db.NVarChar(255) @map("status")
+  paymentStatus                String @db.NVarChar(50) @map("payment_status")
+  status                       String @db.NVarChar(50) @map("status")
   disposedAt                   DateTime @db.DateTime2 @default(now()) @map("disposed_at")
   notes                        String? @db.NVarChar(Max) @map("notes")
   cancelReason                 String? @db.NVarChar(Max) @map("cancel_reason")
@@ -404,13 +404,13 @@ model WasteDisposals {
 
 // Kwitansi pembuangan limbah
 model Receipts {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  receiptNumber                String @db.NVarChar(255) @unique @map("receipt_number")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  receiptNumber                String @db.NVarChar(100) @unique @map("receipt_number")
   wasteDisposalId              String @db.UniqueIdentifier @map("waste_disposal_id") // Filtered unique index (WHERE status = 'AKTIF') pada SQL DDL
   issuedBy                     String? @db.UniqueIdentifier @map("issued_by")
   issuedAt                     DateTime @db.DateTime2 @default(now()) @map("issued_at")
   totalAmount                  BigInt?  @map("total_amount")
-  status                       String @db.NVarChar(255) @map("status")
+  status                       String @db.NVarChar(50) @map("status")
   cancelReason                 String? @db.NVarChar(Max) @map("cancel_reason")
   cancelApprovedBy             String? @db.UniqueIdentifier @map("cancel_approved_by")
   reprintCount                 Int @default(0) @map("reprint_count")
@@ -427,15 +427,15 @@ model Receipts {
 
 // Tiket keluhan pelanggan
 model Complaints {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  ticketCode                   String @db.NVarChar(255) @unique @map("ticket_code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  ticketCode                   String @db.NVarChar(100) @unique @map("ticket_code")
   customerId                   String? @db.UniqueIdentifier @map("customer_id")
   complaintCategoryId          String? @db.UniqueIdentifier @map("complaint_category_id")
-  channel                      String @db.NVarChar(255) @map("channel")
-  priority                     String @db.NVarChar(255) @map("priority")
+  channel                      String @db.NVarChar(50) @map("channel")
+  priority                     String @db.NVarChar(50) @map("priority")
   title                        String @db.NVarChar(255) @map("title")
   description                  String @db.NVarChar(Max) @map("description")
-  status                       String @db.NVarChar(255) @map("status")
+  status                       String @db.NVarChar(50) @map("status")
   assignedTo                   String? @db.UniqueIdentifier @map("assigned_to")
   assignedUnit                 String? @db.NVarChar(255) @map("assigned_unit")
   dueAt                        DateTime? @db.DateTime2 @map("due_at")
@@ -462,10 +462,10 @@ model Complaints {
 
 // Riwayat tindakan keluhan
 model ComplaintActions {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
   complaintId                  String @db.UniqueIdentifier @map("complaint_id")
   actorId                      String? @db.UniqueIdentifier @map("actor_id")
-  actionType                   String @db.NVarChar(255) @map("action_type")
+  actionType                   String @db.NVarChar(50) @map("action_type")
   description                  String @db.NVarChar(Max) @map("description")
   statusBefore                 String? @db.NVarChar(255) @map("status_before")
   statusAfter                  String? @db.NVarChar(255) @map("status_after")
@@ -480,13 +480,13 @@ model ComplaintActions {
 
 // Data aset IPAL dan stasiun pompa dari SIMAS
 model Assets {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  assetCode                    String @db.NVarChar(255) @unique @map("asset_code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  assetCode                    String @db.NVarChar(100) @unique @map("asset_code")
   name                         String @db.NVarChar(255) @map("name")
   assetType                    String? @db.NVarChar(255) @map("asset_type")
   locationName                 String? @db.NVarChar(255) @map("location_name")
-  status                       String @db.NVarChar(255) @map("status")
-  sourceSystem                 String @db.NVarChar(255) @map("source_system")
+  status                       String @db.NVarChar(50) @map("status")
+  sourceSystem                 String @db.NVarChar(50) @map("source_system")
   sourceReference              String? @db.NVarChar(255) @map("source_reference")
   lastSyncedAt                 DateTime? @db.DateTime2 @map("last_synced_at")
   notes                        String? @db.NVarChar(Max) @map("notes")
@@ -503,13 +503,13 @@ model Assets {
 
 // Riwayat gangguan dan pemeliharaan aset
 model AssetMaintenanceLogs {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
   assetId                      String @db.UniqueIdentifier @map("asset_id")
-  logType                      String @db.NVarChar(255) @map("log_type")
+  logType                      String @db.NVarChar(50) @map("log_type")
   occurredAt                   DateTime @db.DateTime2 @default(now()) @map("occurred_at")
   description                  String @db.NVarChar(Max) @map("description")
   actionTaken                  String? @db.NVarChar(Max) @map("action_taken")
-  status                       String @db.NVarChar(255) @map("status")
+  status                       String @db.NVarChar(50) @map("status")
   reportedBy                   String? @db.UniqueIdentifier @map("reported_by")
   resolvedAt                   DateTime? @db.DateTime2 @map("resolved_at")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
@@ -524,11 +524,11 @@ model AssetMaintenanceLogs {
 
 // Titik ukur SCADA, parameter menunggu operator
 model ScadaPoints {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  pointCode                    String @db.NVarChar(255) @unique @map("point_code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  pointCode                    String @db.NVarChar(100) @unique @map("point_code")
   assetId                      String? @db.UniqueIdentifier @map("asset_id")
   parameterName                String @db.NVarChar(255) @map("parameter_name")
-  unit                         String? @db.NVarChar(255) @map("unit")
+  unit                         String? @db.NVarChar(50) @map("unit")
   minNormalValue               Decimal? @db.Decimal(18, 4) @map("min_normal_value")
   maxNormalValue               Decimal? @db.Decimal(18, 4) @map("max_normal_value")
   sourceReference              String? @db.NVarChar(255) @map("source_reference")
@@ -544,18 +544,17 @@ model ScadaPoints {
 
 // Bacaan SCADA read-only dari adapter atau impor
 model ScadaReadings {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
   scadaPointId                 String @db.UniqueIdentifier @map("scada_point_id")
   readingAt                    DateTime @db.DateTime2 @default(now()) @map("reading_at")
   value                        Decimal @db.Decimal(18, 4) @map("value")
-  qualityFlag                  String @db.NVarChar(255) @map("quality_flag")
-  sourceSystem                 String @db.NVarChar(255) @map("source_system")
+  qualityFlag                  String @db.NVarChar(50) @map("quality_flag")
+  sourceSystem                 String @db.NVarChar(50) @map("source_system")
   receivedAt                   DateTime @db.DateTime2 @default(now()) @map("received_at")
   rawReference                 String? @db.NVarChar(255) @map("raw_reference")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
   scadaPointRel                ScadaPoints @relation("scada_readings_scada_point_id", fields: [scadaPointId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   @@index([scadaPointId, readingAt])
-  @@index([scadaPointId])
   @@index([readingAt])
   @@index([qualityFlag])
   @@index([createdAt])
@@ -564,7 +563,7 @@ model ScadaReadings {
 
 // Catatan operasional harian operator
 model OperationalNotes {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
   noteDate                     DateTime @db.Date @default(now()) @map("note_date")
   assetId                      String? @db.UniqueIdentifier @map("asset_id")
   title                        String @db.NVarChar(255) @map("title")
@@ -581,16 +580,16 @@ model OperationalNotes {
 
 // Segmen jaringan pipa dari WebGIS PTM
 model PipeSegments {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  pipeCode                     String @db.NVarChar(255) @unique @map("pipe_code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  pipeCode                     String @db.NVarChar(100) @unique @map("pipe_code")
   serviceAreaId                String? @db.UniqueIdentifier @map("service_area_id")
   material                     String? @db.NVarChar(255) @map("material")
   diameterMm                   Decimal? @db.Decimal(18, 4) @map("diameter_mm")
   lengthMeter                  Decimal? @db.Decimal(18, 4) @map("length_meter")
-  conditionStatus              String? @db.NVarChar(255) @map("condition_status")
+  conditionStatus              String? @db.NVarChar(50) @map("condition_status")
   geometryGeojson              String? @db.NVarChar(Max) @map("geometry_geojson")
   geometry                     Unsupported("geography")?  @map("geometry")
-  sourceSystem                 String @db.NVarChar(255) @map("source_system")
+  sourceSystem                 String @db.NVarChar(50) @map("source_system")
   sourceReference              String? @db.NVarChar(255) @map("source_reference")
   lastSyncedAt                 DateTime? @db.DateTime2 @map("last_synced_at")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
@@ -605,18 +604,18 @@ model PipeSegments {
 
 // Data manhole jaringan air limbah
 model Manholes {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  manholeCode                  String @db.NVarChar(255) @unique @map("manhole_code")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  manholeCode                  String @db.NVarChar(100) @unique @map("manhole_code")
   serviceAreaId                String? @db.UniqueIdentifier @map("service_area_id")
   pipeSegmentId                String? @db.UniqueIdentifier @map("pipe_segment_id")
   latitude                     Decimal? @db.Decimal(10, 7) @map("latitude")
   longitude                    Decimal? @db.Decimal(10, 7) @map("longitude")
   location                     Unsupported("geography")?  @map("location")
-  conditionStatus              String @db.NVarChar(255) @map("condition_status")
-  updateStatus                 String @db.NVarChar(255) @map("update_status")
+  conditionStatus              String @db.NVarChar(50) @map("condition_status")
+  updateStatus                 String @db.NVarChar(50) @map("update_status")
   lastInspectedAt              DateTime? @db.DateTime2 @map("last_inspected_at")
   notes                        String? @db.NVarChar(Max) @map("notes")
-  sourceSystem                 String @db.NVarChar(255) @map("source_system")
+  sourceSystem                 String @db.NVarChar(50) @map("source_system")
   sourceReference              String? @db.NVarChar(255) @map("source_reference")
   lastSyncedAt                 DateTime? @db.DateTime2 @map("last_synced_at")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
@@ -636,11 +635,11 @@ model Manholes {
 
 // Riwayat pembaruan dan perbaikan manhole
 model ManholeUpdates {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
   manholeId                    String @db.UniqueIdentifier @map("manhole_id")
   actorId                      String? @db.UniqueIdentifier @map("actor_id")
-  conditionBefore              String? @db.NVarChar(255) @map("condition_before")
-  conditionAfter               String @db.NVarChar(255) @map("condition_after")
+  conditionBefore              String? @db.NVarChar(50) @map("condition_before")
+  conditionAfter               String @db.NVarChar(50) @map("condition_after")
   description                  String @db.NVarChar(Max) @map("description")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
   manholeRel                   Manholes @relation("manhole_updates_manhole_id", fields: [manholeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -653,12 +652,12 @@ model ManholeUpdates {
 
 // Metadata berkas unggahan foto dan dokumen
 model Attachments {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  entityType                   String @db.NVarChar(255) @map("entity_type")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  entityType                   String @db.NVarChar(50) @map("entity_type")
   entityId                     String @db.UniqueIdentifier @map("entity_id")
   fileName                     String @db.NVarChar(255) @map("file_name")
   storagePath                  String @db.NVarChar(255) @map("storage_path")
-  mimeType                     String @db.NVarChar(255) @map("mime_type")
+  mimeType                     String @db.NVarChar(100) @map("mime_type")
   fileSizeBytes                BigInt  @map("file_size_bytes")
   uploadedBy                   String? @db.UniqueIdentifier @map("uploaded_by")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
@@ -672,11 +671,11 @@ model Attachments {
 
 // Pemberitahuan di dalam aplikasi
 model Notifications {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
   userId                       String @db.UniqueIdentifier @map("user_id")
   title                        String @db.NVarChar(255) @map("title")
   message                      String @db.NVarChar(Max) @map("message")
-  entityType                   String? @db.NVarChar(255) @map("entity_type")
+  entityType                   String? @db.NVarChar(50) @map("entity_type")
   entityId                     String? @db.UniqueIdentifier @map("entity_id")
   isRead                       Boolean @default(false) @map("is_read")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
@@ -691,14 +690,14 @@ model Notifications {
 
 // Audit log tidak dapat diubah pengguna biasa
 model AuditLogs {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
   actorId                      String? @db.UniqueIdentifier @map("actor_id")
-  action                       String @db.NVarChar(255) @map("action")
-  entityType                   String @db.NVarChar(255) @map("entity_type")
+  action                       String @db.NVarChar(50) @map("action")
+  entityType                   String @db.NVarChar(50) @map("entity_type")
   entityId                     String? @db.UniqueIdentifier @map("entity_id")
   oldValues                    String? @db.NVarChar(Max) @map("old_values")
   newValues                    String? @db.NVarChar(Max) @map("new_values")
-  ipAddress                    String? @db.NVarChar(255) @map("ip_address")
+  ipAddress                    String? @db.NVarChar(100) @map("ip_address")
   userAgent                    String? @db.NVarChar(255) @map("user_agent")
   createdAt                    DateTime @db.DateTime2 @default(now()) @map("created_at")
   actorRel                     Users? @relation("audit_logs_actor_id", fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -711,11 +710,11 @@ model AuditLogs {
 
 // Batch impor Excel, mWater, SIMAS, SCADA, WebGIS
 model ImportBatches {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  sourceSystem                 String @db.NVarChar(255) @map("source_system")
-  entityType                   String @db.NVarChar(255) @map("entity_type")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  sourceSystem                 String @db.NVarChar(50) @map("source_system")
+  entityType                   String @db.NVarChar(50) @map("entity_type")
   fileName                     String? @db.NVarChar(255) @map("file_name")
-  status                       String @db.NVarChar(255) @map("status")
+  status                       String @db.NVarChar(50) @map("status")
   totalRows                    Int @default(0) @map("total_rows")
   successRows                  Int @default(0) @map("success_rows")
   failedRows                   Int @default(0) @map("failed_rows")
@@ -732,7 +731,7 @@ model ImportBatches {
 
 // Kesalahan baris impor
 model ImportErrors {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
   importBatchId                String @db.UniqueIdentifier @map("import_batch_id")
   rowNumber                    Int  @map("row_number")
   fieldName                    String? @db.NVarChar(255) @map("field_name")
@@ -747,9 +746,9 @@ model ImportErrors {
 
 // Catatan pencadangan dan pemulihan
 model BackupLogs {
-  id                           String @id @default(uuid()) @db.UniqueIdentifier @map("id")
-  backupType                   String @db.NVarChar(255) @map("backup_type")
-  status                       String @db.NVarChar(255) @map("status")
+  id                           String @id @default(dbgenerated("NEWSEQUENTIALID()")) @db.UniqueIdentifier @map("id")
+  backupType                   String @db.NVarChar(50) @map("backup_type")
+  status                       String @db.NVarChar(50) @map("status")
   storagePath                  String? @db.NVarChar(255) @map("storage_path")
   startedAt                    DateTime @db.DateTime2 @default(now()) @map("started_at")
   completedAt                  DateTime? @db.DateTime2 @map("completed_at")

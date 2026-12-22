@@ -124,7 +124,7 @@ Total **64 FR**, **92 endpoint API**, dan **88 test case** dibagi menjadi **10 s
 - **Guardrails Fase 2:**
   - Cek bentrok jadwal (`BR-03`) wajib dilakukan di dalam transaksi untuk **armada** (`vehicleFleetId`) **dan** setiap **petugas** (`schedule_officers.userId`) pada jadwal aktif (`status NOT IN ('BATAL','SELESAI','JADWAL_ULANG')`) dengan irisan `[scheduledStart, scheduledEnd]`.
   - `nextDueDate` (`FR-L2T-06`) dihitung dari `system_settings` key `l2t_periodic_months`; bila masih kosong (`MENUNGGU_VALIDASI`), biarkan `null` dan tampilkan banner info di tab Pengingat (jangan karang angka bulan!).
-  - Siapkan helper offline `src/lib/offline-queue.ts` berbasis IndexedDB (`idb`) untuk simpan draf update status + foto bukti petugas saat offline.
+  - Siapkan helper offline `src/lib/offline-queue.ts` berbasis IndexedDB (`idb`) untuk simpan draf update status + foto bukti petugas saat offline, lengkap dengan `clientDraftId` (*idempotency key*), kompresi foto sisi klien, dan pengecekan sesi sebelum *flush* (jika HTTP `401`, minta masuk ulang tanpa menghapus draf lokal).
 - **Checklist FR:**
   - [ ] FR-L2T-01 (Wajib) Pencatatan pengajuan penyedotan terhubung ke pelanggan.
   - [ ] FR-L2T-02 (Wajib) Verifikasi pengawas (setujui/tolak beralasan/minta survei).
@@ -182,7 +182,7 @@ Total **64 FR**, **92 endpoint API**, dan **88 test case** dibagi menjadi **10 s
   - `customer_surveys.source_system`: `SISTEM`, `MWATER`, `EXCEL`.
 - **Guardrails Fase 4A:**
   - Draf (`status = 'DRAF'`) **tidak boleh muncul** di antrean pemeriksaan `PENGAWAS`.
-  - Penyimpanan draf offline & foto survei wajib memakai **IndexedDB (`idb`)** di `src/lib/offline-queue.ts`, bukan `localStorage`.
+  - Penyimpanan draf offline & foto survei wajib memakai **IndexedDB (`idb`)** di `src/lib/offline-queue.ts` (bukan `localStorage`), dengan kompresi gambar klien, `clientDraftId` untuk mencegah duplikat saat *retry* parsial, dan penanganan HTTP `401` (sesi kedaluwarsa saat offline) tanpa menghapus draf lokal.
   - Impor mWater wajib 2 tahap: `mode=preview` (validasi semua baris, simpan batch `PRATINJAU` & `import_errors`) lalu `mode=commit` (hanya baris valid yang masuk).
 - **Checklist FR:**
   - [ ] FR-SRV-01 (Wajib) Formulir survei calon pelanggan mobile-first (≤390px).
@@ -284,11 +284,11 @@ Total **64 FR**, **92 endpoint API**, dan **88 test case** dibagi menjadi **10 s
   - `GET /api/reports/{reportType}` (Sesuai hak; `reportType`: `l2t`, `limbah-pihak-ketiga`, `survei`, `keluhan`, `aset-scada`, `manhole`)
   - `GET /api/reports/{reportType}/export?format=xlsx|pdf` (Sesuai hak; ExcelJS untuk `xlsx`, `pdfkit` untuk `pdf`; PII tersamar bagi peran tanpa hak; wajib catat `audit_logs` action `EXPORT`!)
   - `POST /api/imports/excel` (`ADMIN`, `PENGAWAS`; mode `preview` & `commit`), `GET /api/imports/{id}/errors` (`ADMIN`, `PENGAWAS`)
-  - `POST /api/backups` (`ADMIN`, HTTP `201`), `GET /api/backups` (`ADMIN`), `POST /api/backups/{id}/restore` (`ADMIN`; hanya di lingkungan uji)
-- **Halaman UI eksak:** `/laporan` (pilihan modul, periode harian/mingguan/bulanan, saringan status, pratinjau tabel, tombol Ekspor Excel & PDF, tampilan keterangan periode/waktu cetak/nama pencetak), `/impor` (pratinjau + daftar kesalahan baris), `/cadangan` (jalankan backup, riwayat `backup_logs`, tombol uji pemulihan).
+  - `POST /api/backups` (`ADMIN`, HTTP `201`; mengantrekan job pencadangan status `DIANTREKAN` untuk dieksekusi oleh SQL Server Agent / Task Scheduler / skrip CLI server, bukan menjalankan `BACKUP DATABASE` sinkron di Route Handler), `GET /api/backups` (`ADMIN`), `POST /api/backups/{id}/restore` (`ADMIN`; hanya di lingkungan uji, mengantrekan job `PEMULIHAN_DIANTREKAN` dengan konfirmasi eksplisit)
+- **Halaman UI eksak:** `/laporan` (pilihan modul, periode harian/mingguan/bulanan, saringan status, pratinjau tabel, tombol Ekspor Excel & PDF, tampilan keterangan periode/waktu cetak/nama pencetak), `/impor` (pratinjau + daftar kesalahan baris), `/cadangan` (antrekan & pantau job backup infrastruktur, riwayat `backup_logs`, tombol antrekan uji pemulihan).
 - **Guardrails Fase 6:**
   - Gunakan **`pdfkit`** murni Node.js (jangan pakai Puppeteer). Pastikan setiap dokumen PDF dan Excel mencantumkan: periode, waktu cetak (WIB), nama pencetak, dan watermark/catatan `CONTOH - MENUNGGU VALIDASI` sebelum format resmi diterima.
-  - Pastikan endpoint `POST /api/backups/{id}/restore` memiliki pengaman agar tidak dapat dijalankan sembarangan di lingkungan produksi tanpa konfirmasi eksplisit.
+  - Eksekusi fisik `BACKUP`/`RESTORE` SQL Server dan salin berkas dilakukan oleh **skrip CLI server / SQL Server Agent / Task Scheduler** yang memperbarui status pada `backup_logs` (`DIANTREKAN` → `BERJALAN` → `BERHASIL`/`GAGAL`); pastikan endpoint `POST /api/backups/{id}/restore` ditolak di lingkungan produksi dan hanya mengantrekan uji pemulihan di lingkungan uji dengan konfirmasi eksplisit.
   - Verifikasi bahwa berkas Excel/PDF yang diekspor oleh peran tanpa hak PII **tidak mengandung** NIK atau nomor HP utuh.
 - **Checklist FR:**
   - [ ] FR-LAP-01 (Wajib) Laporan harian, mingguan, dan bulanan untuk seluruh modul dengan saringan periode & status.

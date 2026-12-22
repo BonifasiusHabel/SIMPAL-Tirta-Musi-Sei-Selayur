@@ -105,9 +105,9 @@ Backend API Next.js TypeScript di atas HTTPS. PWA dan aplikasi Android pendampin
 | PATCH | `/api/notifications/{id}/read` | Tandai pemberitahuan sudah dibaca | Semua | FR-UMUM-06 |
 | POST | `/api/attachments` | Unggah foto atau berkas | Sesuai hak entitas | FR-SRV-02 |
 | GET | `/api/attachments/{id}` | Unduh atau pratinjau berkas terproteksi RBAC | Sesuai hak entitas | FR-SRV-02 |
-| POST | `/api/backups` | Jalankan pencadangan | Admin | FR-ADM-04 |
+| POST | `/api/backups` | Antrekan atau catat job pencadangan infrastruktur | Admin | FR-ADM-04 |
 | GET | `/api/backups` | Riwayat pencadangan | Admin | FR-ADM-04 |
-| POST | `/api/backups/{id}/restore` | Uji pemulihan cadangan pada lingkungan uji | Admin | FR-ADM-04 |
+| POST | `/api/backups/{id}/restore` | Antrekan uji pemulihan cadangan pada lingkungan uji | Admin | FR-ADM-04 |
 
 ## Contoh respons daftar
 ```json

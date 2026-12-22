@@ -46,15 +46,16 @@ Menu tampil sesuai peran: Dashboard, Pelanggan, Layanan Lumpur Tinja, Limbah Pih
 | Peta | MapLibre, lapisan pipa, manhole, pelanggan dan keluhan sesuai hak, pencarian kode dan wilayah | Semua sesuai hak |
 | Laporan | Saringan periode, pratinjau, ekspor Excel dan PDF, keterangan pencetak | Pengawas, Pimpinan, Admin |
 | Pengguna dan Referensi | Akun, peran, kategori, armada, wilayah, jenis limbah, konfigurasi tarif menunggu validasi, pengaturan sistem | Admin |
-| Audit dan Cadangan | Audit log, status pencadangan, uji pemulihan lingkungan uji | Admin, Pengawas lihat |
+| Audit dan Cadangan | Audit log, pemantauan & antrean job pencadangan/uji pemulihan infrastruktur | Admin, Pengawas lihat |
 
 ## Komponen
 Komponen shadcn/ui dan Tailwind CSS: tabel data, formulir (terintegrasi validasi Zod), dialog konfirmasi pembatalan beralasan, lencana status standar, kartu angka dashboard, grafik tren, pemilih tanggal, unggah foto dengan pratinjau (memuat gambar melalui `GET /api/attachments/{id}`), penampil peta MapLibre, dan pemberitahuan dalam aplikasi.
 
 ## PWA dan lapangan (strategi offline)
 - PWA dapat dipasang pada Windows dan telepon genggam dan membuka layar penuh.
-- **Penyimpanan offline memakai IndexedDB (`idb`)**, bukan `localStorage`, agar aman menyimpan draf formulir survei/tugas beserta berkas foto (`Blob`) hingga beberapa puluh megabita.
-- Antrean kirim menampilkan indikator status yang jelas di header/kartu: **Tersimpan lokal (offline)**, **Mengirim ulang...**, atau **Gagal kirim (coba lagi)**.
+- **Penyimpanan offline memakai IndexedDB (`idb`)**, bukan `localStorage`, agar aman menyimpan draf formulir survei/tugas beserta berkas foto (`Blob`) hingga beberapa puluh megabita. Foto dikompresi di sisi klien (maks. lebar 1600px, JPEG/WebP) sebelum disimpan ke IndexedDB agar kuota penyimpanan ponsel terjaga.
+- **Sinkronisasi tahan gagal (*resilient sync*):** Setiap draf lokal memiliki `clientDraftId` (UUID) sebagai kunci idempotensi agar pengiriman ulang parsial tidak menggandakan data di server. Pengiriman antrean dilakukan berurutan (unggah lampiran → kirim/perbarui entitas) dan memeriksa status autentikasi terlebih dahulu; bila sesi berakhir (`401`), sistem menampilkan dialog masuk ulang **tanpa menghapus draf lokal**.
+- Antrean kirim menampilkan indikator status yang jelas di header/kartu: **Tersimpan lokal (offline)**, **Mengirim ulang...**, **Perlu masuk ulang**, atau **Gagal kirim (coba lagi)**.
 - Foto bukti, foto survei, dan koordinat GPS memakai izin kamera dan lokasi perangkat.
 - Bila wawancara membuktikan petugas sering offline lama, aplikasi Android pendamping Flutter dibuat terbatas untuk tugas lapangan memakai API yang sama.
 

@@ -1,0 +1,23 @@
+# Environment variables (jangan pernah commit rahasia lokal)
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Next.js build & cache
+.next/
+out/
+dist/
+coverage/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local uploads & backups (jika pernah dibuat di dalam repo)
+uploads/
+backups/

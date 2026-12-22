@@ -9,7 +9,7 @@ Baca README.md, doc/AGENTS.md, doc/PRD.md, doc/SRS-Sistem-Informasi-IPAL-v0.2.md
 Patuhi seluruh aturan di doc/AGENTS.md dan bagian "Aturan Lintas Semua Fase" di doc/TASKS.md:
 - Proyek Next.js (TypeScript, App Router + Route Handlers /api/*) di root repositori.
 - Tailwind CSS, shadcn/ui, design tokens & 5 kelompok warna status pada doc/DESIGN.md, Bahasa Indonesia.
-- Zod, bcryptjs, sesi server user_sessions (HTTP-only cookie + Bearer), SQL Server, Prisma ORM (NoAction), $executeRaw untuk kolom geography (GeoJSON), MapLibre GL JS, ExcelJS, pdfkit (PDF laporan backend), @media print (kwitansi), IndexedDB/idb (offline PWA), dan Vitest. Tanpa Rust, tanpa native Windows, tanpa Puppeteer.
+- Zod, bcryptjs, sesi server kustom `user_sessions` (cookie HTTP-only `ipal_session` + `SESSION_SECRET` tanpa NextAuth, plus Bearer token), SQL Server (`NEWSEQUENTIALID()`), Prisma ORM (NoAction), $executeRaw untuk kolom geography (GeoJSON), MapLibre GL JS, ExcelJS, pdfkit (PDF laporan backend), @media print (kwitansi), IndexedDB/idb dengan `clientDraftId` (offline PWA), backup/restore berbasis job infrastruktur (`backup_logs`), dan Vitest. Tanpa Rust, tanpa native Windows, tanpa Puppeteer.
 - JANGAN mengarang path API, enum status (wajib HURUF_BESAR_SNAKE_CASE Bahasa Indonesia), tarif, pajak, periode L2T2/L2T3, SLA, atau parameter SCADA. Tetap bangun kerangka berstatus MENUNGGU_VALIDASI dan berhenti hanya pada gerbang berhenti produksi di doc/AGENTS.md.
 - JANGAN pernah mengembalikan passwordHash di respons API; selalu konversi BigInt/Decimal melalui src/lib/api-response.ts; selalu catat audit_logs di dalam prisma.$transaction.
 

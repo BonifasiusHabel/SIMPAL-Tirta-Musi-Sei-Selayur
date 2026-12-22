@@ -5,7 +5,7 @@ Dokumen ini wajib dibaca sebelum agent AI mengubah kode, skema, atau dokumen pro
 ## Sumber kebenaran
 Urutan sumber kebenaran:
 1. Hasil validasi wawancara yang sudah disetujui (`doc/VALIDASI-WAWANCARA.md`)
-2. `doc/SRS-Sistem-Informasi-IPAL-v0.2.md` (dan `.docx`/`.pdf` setaranya)
+2. `doc/SRS-Sistem-Informasi-IPAL-v0.2.md` (sumber kebenaran utama; `.docx`/`.pdf` hanya artefak ekspor pada tonggak rilis)
 3. `doc/PRD.md`
 4. `doc/DATABASE.md`, `prisma/schema.prisma`, `database/schema.sql`
 5. `doc/API.md`, `openapi.yaml`
@@ -28,11 +28,11 @@ Bila ada pertentangan antar dokumen, agent berhenti dan melaporkan pertentangann
 - **Validasi:** Zod untuk seluruh payload API dan formulir, menghasilkan respons galat terstandar (`code`, `message`, `details[{field, message}]`).
 - **Basis data:** Microsoft SQL Server di server yang disetujui perusahaan.
 - **Akses data:** Prisma ORM untuk tabel relasional dan migrasi (`onDelete: NoAction, onUpdate: NoAction` pada seluruh relasi SQL Server). Query SQL khusus (`$queryRaw` / `$executeRaw`) untuk kolom spasial `geography` dengan pertukaran data peta memakai GeoJSON (serta WKT *on-demand* via `.STAsText()`).
-- **Autentikasi & sesi:** Sesi server pada tabel `user_sessions` (HTTP-only cookie untuk PWA dan Bearer token untuk aplikasi pendamping/adapter), hashing kata sandi dengan **`bcryptjs`**, pembatasan percobaan login gagal (`failed_login_attempts`, `locked_until`), dan *idle timeout*.
+- **Autentikasi & sesi:** Sesi server kustom pada tabel `user_sessions` (cookie HTTP-only `ipal_session` untuk PWA dengan rahasia `SESSION_SECRET` — **tanpa NextAuth** — dan Bearer token untuk aplikasi pendamping/adapter), hashing kata sandi dengan **`bcryptjs`**, pembatasan percobaan login gagal (`failed_login_attempts`, `locked_until`), dan *idle timeout*.
 - **Peta:** MapLibre GL JS.
 - **Excel & PDF:** **ExcelJS** untuk impor/ekspor Excel; **`pdfkit`** untuk pembuatan PDF laporan di backend (`GET /api/reports/{reportType}/export?format=pdf`); halaman cetak HTML **`@media print`** untuk kwitansi (`GET /api/receipts/{id}/print`). Tidak memakai Puppeteer/headless Chrome.
-- **Offline PWA:** **IndexedDB** (via `idb`) untuk draf formulir lapangan dan antrean kirim beserta foto (jangan memakai `localStorage` untuk foto/lampiran).
-- **Berkas:** Penyimpanan berkas di server perusahaan (`FILE_STORAGE_PATH`), metadata di SQL Server (`attachments`), dan akses berkas **wajib** melalui `GET /api/attachments/{id}` dengan pemeriksaan RBAC (bukan direktori statis publik).
+- **Offline PWA:** **IndexedDB** (via `idb`) untuk draf formulir lapangan dan antrean kirim beserta foto (jangan memakai `localStorage` untuk foto/lampiran). Wajib menyertakan `clientDraftId` (*idempotency key*) agar *retry* parsial tidak menggandakan data, kompresi foto di sisi klien sebelum disimpan, dan pemeriksaan sesi sebelum *flush* (bila HTTP `401`, minta masuk ulang tanpa menghapus draf lokal).
+- **Berkas & pencadangan:** Penyimpanan berkas di server perusahaan (`FILE_STORAGE_PATH`), metadata di SQL Server (`attachments`), dan akses berkas **wajib** melalui `GET /api/attachments/{id}` dengan pemeriksaan RBAC (bukan direktori statis publik). Eksekusi pencadangan & pemulihan SQL Server/berkas berjalan di **level infrastruktur** (SQL Server Agent / Windows Task Scheduler / skrip CLI terisolasi); endpoint `/api/backups` hanya mengantrekan *job* (`DIANTREKAN`) atau memantau status pada `backup_logs`, bukan menjalankan `BACKUP/RESTORE DATABASE` sinkron di dalam HTTP Route Handler.
 - **Pengujian:** **Vitest** untuk unit/integrasi API & aturan bisnis (Playwright opsional untuk E2E).
 - **Mobile:** PWA adalah platform utama. Flutter hanya aplikasi Android pendamping petugas lapangan bila wawancara membuktikan kebutuhan offline yang kuat. Tidak ada native Windows dan tidak ada Rust pada lingkup ini.
 - **SCADA:** Adapter atau impor read-only. Sistem tidak mengendalikan pompa atau peralatan proses.

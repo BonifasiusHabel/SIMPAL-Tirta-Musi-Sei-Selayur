@@ -22,7 +22,7 @@ Dokumen ini adalah revisi SRS v0.1 tanggal 21 Desember 2026. Versi 0.2 mengunci 
 |---|---|---|---|
 | 0.1 | 21 Desember 2026 | Kelompok Magang | Draf awal berbasis dokumen sumber dan asumsi rancangan. Seluruh lingkup diasumsikan selesai dalam masa magang 1 bulan. Menunggu validasi wawancara narasumber Bagian IPAL. |
 | 0.2 | 22 Desember 2026 | Kelompok Magang | Stack dikunci pada TypeScript, Next.js PWA dan backend API, Microsoft SQL Server, dan Prisma ORM. Ditambah arsitektur, kamus data rinci 32 tabel, kontrak API, backlog fase, test case, dan paket file eksekusi agent AI. Asumsi tetap menunggu validasi wawancara. |
-| 0.2 (MD sync) | 22 Desember 2026 | Kelompok Magang | Versi Markdown disinkronkan dengan perbaikan teknis: 33 tabel (penambahan `user_sessions` dan kolom keamanan login `users`), 92 endpoint API + kontrak `openapi.yaml` rinci, *filtered unique index* SQL Server, presisi koordinat `decimal(10,7)`, *composite index* SCADA, `onDelete/onUpdate: NoAction` Prisma, dan penguatan kriteria uji NFR. |
+| 0.2 (MD sync) | 22 Desember 2026 | Kelompok Magang | Versi Markdown (sumber kebenaran utama; `.docx`/`.pdf` digenerate ulang pada tonggak rilis) disinkronkan dengan perbaikan teknis: 33 tabel (`user_sessions`, `NEWSEQUENTIALID()`, pengetatan panjang `nvarchar`, penghapusan indeks redundan SCADA), 92 endpoint API + kontrak `openapi.yaml` rinci (cookie `ipal_session`, respons bertipe), `pdfkit` untuk PDF laporan backend, arsitektur backup/restore berbasis job infrastruktur, dan strategi sinkronisasi offline PWA. |
 
 ### Konvensi penandaan sumber kebutuhan
 
@@ -199,7 +199,7 @@ Keputusan berikut dikunci kelompok pada 22 Desember 2026 untuk kasus IPAL ini, d
 | Basis data | Microsoft SQL Server | Mengikuti kebiasaan sistem Tirta Musi dan memudahkan pemeliharaan perusahaan. |
 | Akses data | Prisma ORM, query SQL khusus untuk spasial | Prisma menangani tabel relasional dan migrasi. Kolom geography diakses query khusus dengan GeoJSON atau WKT. |
 | Peta | MapLibre GL JS | Menampilkan pipa, manhole, pelanggan, dan keluhan sebagai lapisan sesuai hak akses. |
-| Excel dan laporan | ExcelJS, templat cetak HTML untuk PDF dan kwitansi | Impor dan ekspor Excel serta cetakan mengikuti format resmi setelah diterima. |
+| Excel dan laporan | ExcelJS, `pdfkit` untuk PDF laporan backend, dan templat cetak HTML `@media print` untuk kwitansi | Impor/ekspor Excel dan PDF laporan dibuat di backend tanpa Puppeteer; kwitansi dicetak via `@media print` mengikuti format resmi setelah diterima. |
 | Berkas | Penyimpanan berkas server perusahaan, metadata di SQL Server | Foto survei dan bukti tidak tersebar di perangkat pribadi. |
 | Mobile pendamping | Flutter hanya bila native Android terbukti perlu | Untuk offline lama, banyak foto, GPS, dan kamera intensif. Memakai API yang sama dan SQLite lokal. |
 | Tidak dipakai | Rust dan native Windows | Menambah bahasa dan pemeliharaan tanpa manfaat terasa untuk lingkup ini. |

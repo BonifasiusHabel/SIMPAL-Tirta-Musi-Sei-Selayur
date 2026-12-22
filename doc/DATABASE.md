@@ -3,7 +3,8 @@
 Basis data Microsoft SQL Server. Prisma ORM menangani tabel relasional. Kolom spasial geography ditangani query SQL khusus karena Prisma tidak memetakan tipe spasial SQL Server secara langsung. Data peta dipertukarkan sebagai GeoJSON atau WKT. [ASUMSI RANCANGAN]
 
 ## Aturan umum
-- Kunci utama UUID, pada SQL Server bertipe uniqueidentifier.
+- Kunci utama UUID, pada SQL Server bertipe `uniqueidentifier` dengan default `NEWSEQUENTIALID()` (`@default(dbgenerated("NEWSEQUENTIALID()"))` di Prisma) untuk mencegah fragmentasi *clustered index* pada tabel bervolume tinggi seperti `scada_readings` dan `audit_logs`.
+- Panjang kolom teks proporsional: `nvarchar(50)` untuk enum/status/peran/flag/plat, `nvarchar(100)` untuk kode dokumen/username/NIK/telepon/IP/MIME, `nvarchar(255)` untuk nama/email/path berkas, dan `nvarchar(max)` untuk catatan/alamat/JSON panjang.
 - Nama tabel dan kolom snake_case. Nama model Prisma PascalCase dengan @@map ke nama tabel.
 - Waktu disimpan sebagai datetime2 dan ditampilkan dalam zona waktu Indonesia bagian barat.
 - Uang rupiah disimpan bigint atau decimal tetap. Volume memakai decimal(18,4) dan koordinat latitude/longitude memakai decimal(10,7) untuk akurasi tingkat sub-meter.
@@ -615,7 +616,7 @@ Catatan pencadangan dan pemulihan. [ASUMSI RANCANGAN]
 |---|---|---|
 | id | uuid | PK |
 | backup_type | string | DATABASE/BERKAS/PENUH |
-| status | string | BERHASIL/GAGAL/PEMULIHAN_BERHASIL/PEMULIHAN_GAGAL |
+| status | string | DIANTREKAN/BERJALAN/BERHASIL/GAGAL/PEMULIHAN_DIANTREKAN/PEMULIHAN_BERHASIL/PEMULIHAN_GAGAL |
 | storage_path | string? |  |
 | started_at | datetime |  |
 | completed_at | datetime? |  |

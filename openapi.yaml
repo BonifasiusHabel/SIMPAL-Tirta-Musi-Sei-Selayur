@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: API Sistem Informasi IPAL Perumda Tirta Musi
-  version: 0.2.1
+  version: 0.2.2
   description: Kontrak API backend Next.js TypeScript untuk PWA dan aplikasi pendamping. HTTPS wajib, RBAC diperiksa di server, PII disamarkan bagi peran tanpa hak, dan SCADA bersifat read-only.
 servers:
   - url: https://contoh.internal/api
@@ -76,7 +76,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/AuthMeResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -216,7 +216,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedResponse'
+                $ref: '#/components/schemas/CustomerPaginatedResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -245,7 +245,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/CustomerResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -275,7 +275,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/CustomerResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2839,8 +2839,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
   /backups:
     post:
-      summary: 'Jalankan pencadangan'
-      description: 'Peran: Admin. Kebutuhan: FR-ADM-04.'
+      summary: 'Antrekan atau catat job pencadangan infrastruktur'
+      description: 'Peran: Admin. Kebutuhan: FR-ADM-04. Mengantrekan job pencadangan (DIANTREKAN) untuk dieksekusi oleh SQL Server Agent / Task Scheduler / skrip CLI server.'
       operationId: POST_backups
       requestBody:
         required: true
@@ -2850,11 +2850,11 @@ paths:
               $ref: '#/components/schemas/BackupCreateRequest'
       responses:
         '201':
-          description: Berhasil dibuat
+          description: Job pencadangan berhasil diantrekan
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/BackupLogResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2885,7 +2885,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedResponse'
+                $ref: '#/components/schemas/BackupLogPaginatedResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2900,8 +2900,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
   /backups/{id}/restore:
     post:
-      summary: 'Uji pemulihan cadangan pada lingkungan uji'
-      description: 'Peran: Admin. Kebutuhan: FR-ADM-04.'
+      summary: 'Antrekan uji pemulihan cadangan pada lingkungan uji'
+      description: 'Peran: Admin. Kebutuhan: FR-ADM-04. Hanya diizinkan pada lingkungan uji dengan konfirmasi eksplisit; dieksekusi oleh skrip CLI / job infrastruktur.'
       operationId: POST_backups_id_restore
       parameters:
         - name: id
@@ -2910,19 +2910,18 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/BackupRestoreRequest'
       responses:
         '200':
-          description: Berhasil
+          description: Job uji pemulihan berhasil diantrekan
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/BackupLogResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2940,8 +2939,8 @@ components:
     cookieAuth:
       type: apiKey
       in: cookie
-      name: next-auth.session-token
-      description: Sesi cookie HTTP-only terverifikasi di tabel user_sessions (NextAuth / server session).
+      name: ipal_session
+      description: Sesi cookie HTTP-only terverifikasi di tabel user_sessions (sesi server kustom dengan SESSION_SECRET, tanpa NextAuth).
     bearerAuth:
       type: http
       scheme: bearer
@@ -3265,6 +3264,10 @@ components:
           type: number
         officerNotes:
           type: string
+        clientDraftId:
+          type: string
+          format: uuid
+          description: Kunci idempotensi opsional untuk sinkronisasi antrean offline PWA.
     DesludgingScheduleConfirmRequest:
       type: object
       required: [approved]
@@ -3419,6 +3422,10 @@ components:
         customerId:
           type: string
           format: uuid
+        clientDraftId:
+          type: string
+          format: uuid
+          description: Kunci idempotensi opsional untuk sinkronisasi draf offline PWA (IndexedDB).
         status:
           type: string
           enum: [DRAF, DIKIRIM]
@@ -3640,3 +3647,156 @@ components:
           enum: [DATABASE, BERKAS, PENUH]
         notes:
           type: string
+    BackupRestoreRequest:
+      type: object
+      required: [confirmTestEnvironment, reason]
+      properties:
+        confirmTestEnvironment:
+          type: boolean
+          description: Wajib bernilai true untuk mengonfirmasi bahwa pemulihan hanya dijalankan pada lingkungan uji.
+        reason:
+          type: string
+          minLength: 5
+    UserProfile:
+      type: object
+      required: [id, username, fullName, roleCode, isActive]
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+          nullable: true
+        roleCode:
+          type: string
+          enum: [ADMIN, OPERATOR, PETUGAS_L2T, SURVEYOR, CS, PENGAWAS, PIMPINAN]
+        isActive:
+          type: boolean
+        lastLoginAt:
+          type: string
+          format: date-time
+          nullable: true
+    AuthMeResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/UserProfile'
+    CustomerItem:
+      type: object
+      required: [id, customerCode, fullName, address, customerStatus, isActive]
+      properties:
+        id:
+          type: string
+          format: uuid
+        customerCode:
+          type: string
+        fullName:
+          type: string
+        identityNumber:
+          type: string
+          nullable: true
+          description: Tersamar bagi peran tanpa hak PII.
+        phoneNumber:
+          type: string
+          nullable: true
+          description: Tersamar bagi peran tanpa hak PII.
+        address:
+          type: string
+          description: Tersamar bagi peran tanpa hak PII.
+        serviceAreaId:
+          type: string
+          format: uuid
+          nullable: true
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        customerStatus:
+          type: string
+          enum: [CALON, PELANGGAN, NONAKTIF]
+        serviceType:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    CustomerResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/CustomerItem'
+    CustomerPaginatedResponse:
+      type: object
+      required: [data, page, pageSize, totalItems, totalPages]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerItem'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    BackupLogItem:
+      type: object
+      required: [id, backupType, status, startedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        backupType:
+          type: string
+          enum: [DATABASE, BERKAS, PENUH]
+        status:
+          type: string
+          enum: [DIANTREKAN, BERJALAN, BERHASIL, GAGAL, PEMULIHAN_DIANTREKAN, PEMULIHAN_BERHASIL, PEMULIHAN_GAGAL]
+        storagePath:
+          type: string
+          nullable: true
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+    BackupLogResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/BackupLogItem'
+    BackupLogPaginatedResponse:
+      type: object
+      required: [data, page, pageSize, totalItems, totalPages]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BackupLogItem'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer

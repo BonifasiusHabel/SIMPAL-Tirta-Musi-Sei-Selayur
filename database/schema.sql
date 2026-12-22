@@ -6,12 +6,12 @@ GO
 
 -- Akun pengguna perorangan dan peran
 CREATE TABLE dbo.users (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_users PRIMARY KEY DEFAULT NEWID(),
-    username nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_users PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    username nvarchar(100) NOT NULL,
     full_name nvarchar(255) NOT NULL,
     email nvarchar(255) NULL,
     password_hash nvarchar(255) NOT NULL,
-    role_code nvarchar(255) NOT NULL,
+    role_code nvarchar(50) NOT NULL,
     is_active bit NOT NULL CONSTRAINT DF_users_is_active DEFAULT 1,
     failed_login_attempts int NOT NULL CONSTRAINT DF_users_failed_login_attempts DEFAULT 0,
     locked_until datetime2 NULL,
@@ -26,13 +26,13 @@ GO
 
 -- Sesi aktif pengguna di server untuk idle timeout dan pencabutan akses instan
 CREATE TABLE dbo.user_sessions (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_user_sessions PRIMARY KEY DEFAULT NEWID(),
+    id uniqueidentifier NOT NULL CONSTRAINT PK_user_sessions PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     user_id uniqueidentifier NOT NULL,
     token_hash nvarchar(255) NOT NULL,
     expires_at datetime2 NOT NULL,
     last_activity_at datetime2 NOT NULL CONSTRAINT DF_user_sessions_last_activity_at DEFAULT SYSUTCDATETIME(),
     revoked_at datetime2 NULL,
-    ip_address nvarchar(255) NULL,
+    ip_address nvarchar(100) NULL,
     user_agent nvarchar(255) NULL,
     created_at datetime2 NOT NULL CONSTRAINT DF_user_sessions_created_at DEFAULT SYSUTCDATETIME(),
     CONSTRAINT UQ_user_sessions_token_hash UNIQUE (token_hash)
@@ -41,8 +41,8 @@ GO
 
 -- Wilayah layanan referensi
 CREATE TABLE dbo.service_areas (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_service_areas PRIMARY KEY DEFAULT NEWID(),
-    code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_service_areas PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    code nvarchar(100) NOT NULL,
     name nvarchar(255) NOT NULL,
     description nvarchar(max) NULL,
     is_active bit NOT NULL CONSTRAINT DF_service_areas_is_active DEFAULT 1,
@@ -54,12 +54,12 @@ GO
 
 -- Armada penyedotan referensi
 CREATE TABLE dbo.vehicle_fleets (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_vehicle_fleets PRIMARY KEY DEFAULT NEWID(),
-    code nvarchar(255) NOT NULL,
-    plate_number nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_vehicle_fleets PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    code nvarchar(100) NOT NULL,
+    plate_number nvarchar(50) NOT NULL,
     vehicle_type nvarchar(255) NULL,
     capacity_liter decimal(18,4) NULL,
-    status nvarchar(255) NOT NULL,
+    status nvarchar(50) NOT NULL,
     is_active bit NOT NULL CONSTRAINT DF_vehicle_fleets_is_active DEFAULT 1,
     created_at datetime2 NOT NULL CONSTRAINT DF_vehicle_fleets_created_at DEFAULT SYSUTCDATETIME(),
     updated_at datetime2 NOT NULL CONSTRAINT DF_vehicle_fleets_updated_at DEFAULT SYSUTCDATETIME(),
@@ -69,8 +69,8 @@ GO
 
 -- Jenis limbah referensi
 CREATE TABLE dbo.waste_types (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_waste_types PRIMARY KEY DEFAULT NEWID(),
-    code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_waste_types PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    code nvarchar(100) NOT NULL,
     name nvarchar(255) NOT NULL,
     description nvarchar(max) NULL,
     is_active bit NOT NULL CONSTRAINT DF_waste_types_is_active DEFAULT 1,
@@ -82,10 +82,10 @@ GO
 
 -- Kategori keluhan referensi
 CREATE TABLE dbo.complaint_categories (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_complaint_categories PRIMARY KEY DEFAULT NEWID(),
-    code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_complaint_categories PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    code nvarchar(100) NOT NULL,
     name nvarchar(255) NOT NULL,
-    default_priority nvarchar(255) NOT NULL,
+    default_priority nvarchar(50) NOT NULL,
     sla_hours int NULL,
     is_active bit NOT NULL CONSTRAINT DF_complaint_categories_is_active DEFAULT 1,
     created_at datetime2 NOT NULL CONSTRAINT DF_complaint_categories_created_at DEFAULT SYSUTCDATETIME(),
@@ -96,16 +96,16 @@ GO
 
 -- Konfigurasi tarif dan pajak, nilai menunggu dokumen resmi
 CREATE TABLE dbo.tariff_configs (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_tariff_configs PRIMARY KEY DEFAULT NEWID(),
-    code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_tariff_configs PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    code nvarchar(100) NOT NULL,
     name nvarchar(255) NOT NULL,
-    service_type nvarchar(255) NOT NULL,
-    calculation_basis nvarchar(255) NULL,
+    service_type nvarchar(50) NOT NULL,
+    calculation_basis nvarchar(100) NULL,
     base_amount bigint NULL,
     tax_percent decimal(18,4) NULL,
     effective_from date NULL,
     effective_to date NULL,
-    status nvarchar(255) NOT NULL,
+    status nvarchar(50) NOT NULL,
     source_document nvarchar(255) NULL,
     created_at datetime2 NOT NULL CONSTRAINT DF_tariff_configs_created_at DEFAULT SYSUTCDATETIME(),
     updated_at datetime2 NOT NULL CONSTRAINT DF_tariff_configs_updated_at DEFAULT SYSUTCDATETIME(),
@@ -116,8 +116,8 @@ GO
 
 -- Pengaturan sistem yang dapat diubah admin
 CREATE TABLE dbo.system_settings (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_system_settings PRIMARY KEY DEFAULT NEWID(),
-    setting_key nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_system_settings PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    setting_key nvarchar(100) NOT NULL,
     setting_value nvarchar(255) NULL,
     description nvarchar(max) NULL,
     updated_at datetime2 NOT NULL CONSTRAINT DF_system_settings_updated_at DEFAULT SYSUTCDATETIME(),
@@ -128,18 +128,18 @@ GO
 
 -- Data induk pelanggan dan calon pelanggan
 CREATE TABLE dbo.customers (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_customers PRIMARY KEY DEFAULT NEWID(),
-    customer_code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_customers PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    customer_code nvarchar(100) NOT NULL,
     full_name nvarchar(255) NOT NULL,
-    identity_number nvarchar(255) NULL,
-    phone_number nvarchar(255) NULL,
+    identity_number nvarchar(100) NULL,
+    phone_number nvarchar(100) NULL,
     address nvarchar(max) NOT NULL,
     service_area_id uniqueidentifier NULL,
     latitude decimal(10,7) NULL,
     longitude decimal(10,7) NULL,
     location geography NULL,
-    customer_status nvarchar(255) NOT NULL,
-    service_type nvarchar(255) NULL,
+    customer_status nvarchar(50) NOT NULL,
+    service_type nvarchar(50) NULL,
     septic_tank_info nvarchar(max) NULL,
     notes nvarchar(max) NULL,
     is_active bit NOT NULL CONSTRAINT DF_customers_is_active DEFAULT 1,
@@ -153,12 +153,12 @@ GO
 
 -- Hasil survei calon pelanggan dan tangki septik
 CREATE TABLE dbo.customer_surveys (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_customer_surveys PRIMARY KEY DEFAULT NEWID(),
-    survey_code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_customer_surveys PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    survey_code nvarchar(100) NOT NULL,
     customer_id uniqueidentifier NULL,
     surveyor_id uniqueidentifier NULL,
     survey_date datetime2 NOT NULL CONSTRAINT DF_customer_surveys_survey_date DEFAULT SYSUTCDATETIME(),
-    status nvarchar(255) NOT NULL,
+    status nvarchar(50) NOT NULL,
     house_condition nvarchar(max) NULL,
     septic_tank_condition nvarchar(max) NULL,
     septic_tank_capacity_liter decimal(18,4) NULL,
@@ -170,7 +170,7 @@ CREATE TABLE dbo.customer_surveys (
     reviewer_id uniqueidentifier NULL,
     reviewed_at datetime2 NULL,
     review_notes nvarchar(max) NULL,
-    source_system nvarchar(255) NOT NULL,
+    source_system nvarchar(50) NOT NULL,
     source_reference nvarchar(255) NULL,
     created_at datetime2 NOT NULL CONSTRAINT DF_customer_surveys_created_at DEFAULT SYSUTCDATETIME(),
     updated_at datetime2 NOT NULL CONSTRAINT DF_customer_surveys_updated_at DEFAULT SYSUTCDATETIME(),
@@ -180,18 +180,18 @@ GO
 
 -- Pengajuan layanan lumpur tinja
 CREATE TABLE dbo.service_requests (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_service_requests PRIMARY KEY DEFAULT NEWID(),
-    request_code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_service_requests PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    request_code nvarchar(100) NOT NULL,
     customer_id uniqueidentifier NOT NULL,
-    service_type nvarchar(255) NOT NULL,
+    service_type nvarchar(50) NOT NULL,
     requested_at datetime2 NOT NULL CONSTRAINT DF_service_requests_requested_at DEFAULT SYSUTCDATETIME(),
-    channel nvarchar(255) NULL,
+    channel nvarchar(50) NULL,
     description nvarchar(max) NULL,
-    verification_status nvarchar(255) NOT NULL,
+    verification_status nvarchar(50) NOT NULL,
     verified_by uniqueidentifier NULL,
     verified_at datetime2 NULL,
     verification_notes nvarchar(max) NULL,
-    status nvarchar(255) NOT NULL,
+    status nvarchar(50) NOT NULL,
     cancel_reason nvarchar(max) NULL,
     created_at datetime2 NOT NULL CONSTRAINT DF_service_requests_created_at DEFAULT SYSUTCDATETIME(),
     updated_at datetime2 NOT NULL CONSTRAINT DF_service_requests_updated_at DEFAULT SYSUTCDATETIME(),
@@ -202,13 +202,13 @@ GO
 
 -- Jadwal dan pelaksanaan penyedotan
 CREATE TABLE dbo.desludging_schedules (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_desludging_schedules PRIMARY KEY DEFAULT NEWID(),
-    schedule_code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_desludging_schedules PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    schedule_code nvarchar(100) NOT NULL,
     service_request_id uniqueidentifier NOT NULL,
     vehicle_fleet_id uniqueidentifier NULL,
     scheduled_start datetime2 NOT NULL,
     scheduled_end datetime2 NULL,
-    status nvarchar(255) NOT NULL,
+    status nvarchar(50) NOT NULL,
     started_at datetime2 NULL,
     completed_at datetime2 NULL,
     volume_liter decimal(18,4) NULL,
@@ -227,7 +227,7 @@ GO
 
 -- Petugas pelaksana pada jadwal penyedotan
 CREATE TABLE dbo.schedule_officers (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_schedule_officers PRIMARY KEY DEFAULT NEWID(),
+    id uniqueidentifier NOT NULL CONSTRAINT PK_schedule_officers PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     desludging_schedule_id uniqueidentifier NOT NULL,
     user_id uniqueidentifier NOT NULL,
     assignment_role nvarchar(255) NULL,
@@ -237,11 +237,11 @@ GO
 
 -- Perusahaan swasta dan pihak ketiga
 CREATE TABLE dbo.third_party_companies (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_third_party_companies PRIMARY KEY DEFAULT NEWID(),
-    company_code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_third_party_companies PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    company_code nvarchar(100) NOT NULL,
     name nvarchar(255) NOT NULL,
     contact_person nvarchar(255) NULL,
-    phone_number nvarchar(255) NULL,
+    phone_number nvarchar(100) NULL,
     address nvarchar(max) NULL,
     is_active bit NOT NULL CONSTRAINT DF_third_party_companies_is_active DEFAULT 1,
     created_at datetime2 NOT NULL CONSTRAINT DF_third_party_companies_created_at DEFAULT SYSUTCDATETIME(),
@@ -252,9 +252,9 @@ GO
 
 -- Kendaraan perusahaan pihak ketiga
 CREATE TABLE dbo.company_vehicles (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_company_vehicles PRIMARY KEY DEFAULT NEWID(),
+    id uniqueidentifier NOT NULL CONSTRAINT PK_company_vehicles PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     third_party_company_id uniqueidentifier NOT NULL,
-    plate_number nvarchar(255) NOT NULL,
+    plate_number nvarchar(50) NOT NULL,
     vehicle_type nvarchar(255) NULL,
     capacity_liter decimal(18,4) NULL,
     is_active bit NOT NULL CONSTRAINT DF_company_vehicles_is_active DEFAULT 1,
@@ -265,8 +265,8 @@ GO
 
 -- Transaksi pembuangan limbah pihak ketiga
 CREATE TABLE dbo.waste_disposals (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_waste_disposals PRIMARY KEY DEFAULT NEWID(),
-    transaction_code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_waste_disposals PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    transaction_code nvarchar(100) NOT NULL,
     third_party_company_id uniqueidentifier NOT NULL,
     company_vehicle_id uniqueidentifier NULL,
     waste_type_id uniqueidentifier NULL,
@@ -276,8 +276,8 @@ CREATE TABLE dbo.waste_disposals (
     base_amount bigint NULL,
     tax_amount bigint NULL,
     total_amount bigint NULL,
-    payment_status nvarchar(255) NOT NULL,
-    status nvarchar(255) NOT NULL,
+    payment_status nvarchar(50) NOT NULL,
+    status nvarchar(50) NOT NULL,
     disposed_at datetime2 NOT NULL CONSTRAINT DF_waste_disposals_disposed_at DEFAULT SYSUTCDATETIME(),
     notes nvarchar(max) NULL,
     cancel_reason nvarchar(max) NULL,
@@ -291,13 +291,13 @@ GO
 
 -- Kwitansi pembuangan limbah
 CREATE TABLE dbo.receipts (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_receipts PRIMARY KEY DEFAULT NEWID(),
-    receipt_number nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_receipts PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    receipt_number nvarchar(100) NOT NULL,
     waste_disposal_id uniqueidentifier NOT NULL,
     issued_by uniqueidentifier NULL,
     issued_at datetime2 NOT NULL CONSTRAINT DF_receipts_issued_at DEFAULT SYSUTCDATETIME(),
     total_amount bigint NULL,
-    status nvarchar(255) NOT NULL,
+    status nvarchar(50) NOT NULL,
     cancel_reason nvarchar(max) NULL,
     cancel_approved_by uniqueidentifier NULL,
     reprint_count int NOT NULL CONSTRAINT DF_receipts_reprint_count DEFAULT 0,
@@ -309,15 +309,15 @@ GO
 
 -- Tiket keluhan pelanggan
 CREATE TABLE dbo.complaints (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_complaints PRIMARY KEY DEFAULT NEWID(),
-    ticket_code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_complaints PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    ticket_code nvarchar(100) NOT NULL,
     customer_id uniqueidentifier NULL,
     complaint_category_id uniqueidentifier NULL,
-    channel nvarchar(255) NOT NULL,
-    priority nvarchar(255) NOT NULL,
+    channel nvarchar(50) NOT NULL,
+    priority nvarchar(50) NOT NULL,
     title nvarchar(255) NOT NULL,
     description nvarchar(max) NOT NULL,
-    status nvarchar(255) NOT NULL,
+    status nvarchar(50) NOT NULL,
     assigned_to uniqueidentifier NULL,
     assigned_unit nvarchar(255) NULL,
     due_at datetime2 NULL,
@@ -334,10 +334,10 @@ GO
 
 -- Riwayat tindakan keluhan
 CREATE TABLE dbo.complaint_actions (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_complaint_actions PRIMARY KEY DEFAULT NEWID(),
+    id uniqueidentifier NOT NULL CONSTRAINT PK_complaint_actions PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     complaint_id uniqueidentifier NOT NULL,
     actor_id uniqueidentifier NULL,
-    action_type nvarchar(255) NOT NULL,
+    action_type nvarchar(50) NOT NULL,
     description nvarchar(max) NOT NULL,
     status_before nvarchar(255) NULL,
     status_after nvarchar(255) NULL,
@@ -347,13 +347,13 @@ GO
 
 -- Data aset IPAL dan stasiun pompa dari SIMAS
 CREATE TABLE dbo.assets (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_assets PRIMARY KEY DEFAULT NEWID(),
-    asset_code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_assets PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    asset_code nvarchar(100) NOT NULL,
     name nvarchar(255) NOT NULL,
     asset_type nvarchar(255) NULL,
     location_name nvarchar(255) NULL,
-    status nvarchar(255) NOT NULL,
-    source_system nvarchar(255) NOT NULL,
+    status nvarchar(50) NOT NULL,
+    source_system nvarchar(50) NOT NULL,
     source_reference nvarchar(255) NULL,
     last_synced_at datetime2 NULL,
     notes nvarchar(max) NULL,
@@ -366,13 +366,13 @@ GO
 
 -- Riwayat gangguan dan pemeliharaan aset
 CREATE TABLE dbo.asset_maintenance_logs (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_asset_maintenance_logs PRIMARY KEY DEFAULT NEWID(),
+    id uniqueidentifier NOT NULL CONSTRAINT PK_asset_maintenance_logs PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     asset_id uniqueidentifier NOT NULL,
-    log_type nvarchar(255) NOT NULL,
+    log_type nvarchar(50) NOT NULL,
     occurred_at datetime2 NOT NULL CONSTRAINT DF_asset_maintenance_logs_occurred_at DEFAULT SYSUTCDATETIME(),
     description nvarchar(max) NOT NULL,
     action_taken nvarchar(max) NULL,
-    status nvarchar(255) NOT NULL,
+    status nvarchar(50) NOT NULL,
     reported_by uniqueidentifier NULL,
     resolved_at datetime2 NULL,
     created_at datetime2 NOT NULL CONSTRAINT DF_asset_maintenance_logs_created_at DEFAULT SYSUTCDATETIME(),
@@ -382,11 +382,11 @@ GO
 
 -- Titik ukur SCADA, parameter menunggu operator
 CREATE TABLE dbo.scada_points (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_scada_points PRIMARY KEY DEFAULT NEWID(),
-    point_code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_scada_points PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    point_code nvarchar(100) NOT NULL,
     asset_id uniqueidentifier NULL,
     parameter_name nvarchar(255) NOT NULL,
-    unit nvarchar(255) NULL,
+    unit nvarchar(50) NULL,
     min_normal_value decimal(18,4) NULL,
     max_normal_value decimal(18,4) NULL,
     source_reference nvarchar(255) NULL,
@@ -399,12 +399,12 @@ GO
 
 -- Bacaan SCADA read-only dari adapter atau impor
 CREATE TABLE dbo.scada_readings (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_scada_readings PRIMARY KEY DEFAULT NEWID(),
+    id uniqueidentifier NOT NULL CONSTRAINT PK_scada_readings PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     scada_point_id uniqueidentifier NOT NULL,
     reading_at datetime2 NOT NULL CONSTRAINT DF_scada_readings_reading_at DEFAULT SYSUTCDATETIME(),
     value decimal(18,4) NOT NULL,
-    quality_flag nvarchar(255) NOT NULL,
-    source_system nvarchar(255) NOT NULL,
+    quality_flag nvarchar(50) NOT NULL,
+    source_system nvarchar(50) NOT NULL,
     received_at datetime2 NOT NULL CONSTRAINT DF_scada_readings_received_at DEFAULT SYSUTCDATETIME(),
     raw_reference nvarchar(255) NULL,
     created_at datetime2 NOT NULL CONSTRAINT DF_scada_readings_created_at DEFAULT SYSUTCDATETIME()
@@ -413,7 +413,7 @@ GO
 
 -- Catatan operasional harian operator
 CREATE TABLE dbo.operational_notes (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_operational_notes PRIMARY KEY DEFAULT NEWID(),
+    id uniqueidentifier NOT NULL CONSTRAINT PK_operational_notes PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     note_date date NOT NULL CONSTRAINT DF_operational_notes_note_date DEFAULT SYSUTCDATETIME(),
     asset_id uniqueidentifier NULL,
     title nvarchar(255) NOT NULL,
@@ -426,16 +426,16 @@ GO
 
 -- Segmen jaringan pipa dari WebGIS PTM
 CREATE TABLE dbo.pipe_segments (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_pipe_segments PRIMARY KEY DEFAULT NEWID(),
-    pipe_code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_pipe_segments PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    pipe_code nvarchar(100) NOT NULL,
     service_area_id uniqueidentifier NULL,
     material nvarchar(255) NULL,
     diameter_mm decimal(18,4) NULL,
     length_meter decimal(18,4) NULL,
-    condition_status nvarchar(255) NULL,
+    condition_status nvarchar(50) NULL,
     geometry_geojson nvarchar(max) NULL,
     geometry geography NULL,
-    source_system nvarchar(255) NOT NULL,
+    source_system nvarchar(50) NOT NULL,
     source_reference nvarchar(255) NULL,
     last_synced_at datetime2 NULL,
     created_at datetime2 NOT NULL CONSTRAINT DF_pipe_segments_created_at DEFAULT SYSUTCDATETIME(),
@@ -446,18 +446,18 @@ GO
 
 -- Data manhole jaringan air limbah
 CREATE TABLE dbo.manholes (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_manholes PRIMARY KEY DEFAULT NEWID(),
-    manhole_code nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_manholes PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    manhole_code nvarchar(100) NOT NULL,
     service_area_id uniqueidentifier NULL,
     pipe_segment_id uniqueidentifier NULL,
     latitude decimal(10,7) NULL,
     longitude decimal(10,7) NULL,
     location geography NULL,
-    condition_status nvarchar(255) NOT NULL,
-    update_status nvarchar(255) NOT NULL,
+    condition_status nvarchar(50) NOT NULL,
+    update_status nvarchar(50) NOT NULL,
     last_inspected_at datetime2 NULL,
     notes nvarchar(max) NULL,
-    source_system nvarchar(255) NOT NULL,
+    source_system nvarchar(50) NOT NULL,
     source_reference nvarchar(255) NULL,
     last_synced_at datetime2 NULL,
     created_at datetime2 NOT NULL CONSTRAINT DF_manholes_created_at DEFAULT SYSUTCDATETIME(),
@@ -469,11 +469,11 @@ GO
 
 -- Riwayat pembaruan dan perbaikan manhole
 CREATE TABLE dbo.manhole_updates (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_manhole_updates PRIMARY KEY DEFAULT NEWID(),
+    id uniqueidentifier NOT NULL CONSTRAINT PK_manhole_updates PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     manhole_id uniqueidentifier NOT NULL,
     actor_id uniqueidentifier NULL,
-    condition_before nvarchar(255) NULL,
-    condition_after nvarchar(255) NOT NULL,
+    condition_before nvarchar(50) NULL,
+    condition_after nvarchar(50) NOT NULL,
     description nvarchar(max) NOT NULL,
     created_at datetime2 NOT NULL CONSTRAINT DF_manhole_updates_created_at DEFAULT SYSUTCDATETIME()
 );
@@ -481,12 +481,12 @@ GO
 
 -- Metadata berkas unggahan foto dan dokumen
 CREATE TABLE dbo.attachments (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_attachments PRIMARY KEY DEFAULT NEWID(),
-    entity_type nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_attachments PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    entity_type nvarchar(50) NOT NULL,
     entity_id uniqueidentifier NOT NULL,
     file_name nvarchar(255) NOT NULL,
     storage_path nvarchar(255) NOT NULL,
-    mime_type nvarchar(255) NOT NULL,
+    mime_type nvarchar(100) NOT NULL,
     file_size_bytes bigint NOT NULL,
     uploaded_by uniqueidentifier NULL,
     created_at datetime2 NOT NULL CONSTRAINT DF_attachments_created_at DEFAULT SYSUTCDATETIME(),
@@ -496,11 +496,11 @@ GO
 
 -- Pemberitahuan di dalam aplikasi
 CREATE TABLE dbo.notifications (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_notifications PRIMARY KEY DEFAULT NEWID(),
+    id uniqueidentifier NOT NULL CONSTRAINT PK_notifications PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     user_id uniqueidentifier NOT NULL,
     title nvarchar(255) NOT NULL,
     message nvarchar(max) NOT NULL,
-    entity_type nvarchar(255) NULL,
+    entity_type nvarchar(50) NULL,
     entity_id uniqueidentifier NULL,
     is_read bit NOT NULL CONSTRAINT DF_notifications_is_read DEFAULT 0,
     created_at datetime2 NOT NULL CONSTRAINT DF_notifications_created_at DEFAULT SYSUTCDATETIME(),
@@ -510,14 +510,14 @@ GO
 
 -- Audit log tidak dapat diubah pengguna biasa
 CREATE TABLE dbo.audit_logs (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_audit_logs PRIMARY KEY DEFAULT NEWID(),
+    id uniqueidentifier NOT NULL CONSTRAINT PK_audit_logs PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     actor_id uniqueidentifier NULL,
-    action nvarchar(255) NOT NULL,
-    entity_type nvarchar(255) NOT NULL,
+    action nvarchar(50) NOT NULL,
+    entity_type nvarchar(50) NOT NULL,
     entity_id uniqueidentifier NULL,
     old_values nvarchar(max) NULL,
     new_values nvarchar(max) NULL,
-    ip_address nvarchar(255) NULL,
+    ip_address nvarchar(100) NULL,
     user_agent nvarchar(255) NULL,
     created_at datetime2 NOT NULL CONSTRAINT DF_audit_logs_created_at DEFAULT SYSUTCDATETIME()
 );
@@ -525,11 +525,11 @@ GO
 
 -- Batch impor Excel, mWater, SIMAS, SCADA, WebGIS
 CREATE TABLE dbo.import_batches (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_import_batches PRIMARY KEY DEFAULT NEWID(),
-    source_system nvarchar(255) NOT NULL,
-    entity_type nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_import_batches PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    source_system nvarchar(50) NOT NULL,
+    entity_type nvarchar(50) NOT NULL,
     file_name nvarchar(255) NULL,
-    status nvarchar(255) NOT NULL,
+    status nvarchar(50) NOT NULL,
     total_rows int NOT NULL CONSTRAINT DF_import_batches_total_rows DEFAULT 0,
     success_rows int NOT NULL CONSTRAINT DF_import_batches_success_rows DEFAULT 0,
     failed_rows int NOT NULL CONSTRAINT DF_import_batches_failed_rows DEFAULT 0,
@@ -541,7 +541,7 @@ GO
 
 -- Kesalahan baris impor
 CREATE TABLE dbo.import_errors (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_import_errors PRIMARY KEY DEFAULT NEWID(),
+    id uniqueidentifier NOT NULL CONSTRAINT PK_import_errors PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     import_batch_id uniqueidentifier NOT NULL,
     row_number int NOT NULL,
     field_name nvarchar(255) NULL,
@@ -553,9 +553,9 @@ GO
 
 -- Catatan pencadangan dan pemulihan
 CREATE TABLE dbo.backup_logs (
-    id uniqueidentifier NOT NULL CONSTRAINT PK_backup_logs PRIMARY KEY DEFAULT NEWID(),
-    backup_type nvarchar(255) NOT NULL,
-    status nvarchar(255) NOT NULL,
+    id uniqueidentifier NOT NULL CONSTRAINT PK_backup_logs PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    backup_type nvarchar(50) NOT NULL,
+    status nvarchar(50) NOT NULL,
     storage_path nvarchar(255) NULL,
     started_at datetime2 NOT NULL,
     completed_at datetime2 NULL,
@@ -687,7 +687,6 @@ CREATE INDEX IX_asset_maintenance_logs_created_at ON dbo.asset_maintenance_logs(
 CREATE INDEX IX_scada_points_asset_id ON dbo.scada_points(asset_id);
 CREATE INDEX IX_scada_points_created_at ON dbo.scada_points(created_at);
 CREATE INDEX IX_scada_readings_point_reading_at ON dbo.scada_readings(scada_point_id, reading_at);
-CREATE INDEX IX_scada_readings_scada_point_id ON dbo.scada_readings(scada_point_id);
 CREATE INDEX IX_scada_readings_reading_at ON dbo.scada_readings(reading_at);
 CREATE INDEX IX_scada_readings_quality_flag ON dbo.scada_readings(quality_flag);
 CREATE INDEX IX_scada_readings_created_at ON dbo.scada_readings(created_at);
