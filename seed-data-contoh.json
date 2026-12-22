@@ -1,20 +1,47 @@
 {
-  "_keterangan": "DATA CONTOH fiktif untuk pengembangan dan pengujian. Bukan data pelanggan, tarif, atau parameter SCADA asli.",
+  "_keterangan": "DATA CONTOH fiktif untuk pengembangan dan pengujian (termasuk uji RBAC 7 peran, penyamaran PII, deteksi duplikat, dan peta). Bukan data pelanggan, tarif, atau parameter SCADA asli.",
   "users": [
     {
       "username": "admin.contoh",
       "full_name": "Admin Contoh",
+      "email": "admin.contoh@contoh.internal",
       "role_code": "ADMIN"
     },
     {
       "username": "operator.contoh",
-      "full_name": "Operator Contoh",
+      "full_name": "Operator IPAL Contoh",
+      "email": "operator.contoh@contoh.internal",
       "role_code": "OPERATOR"
+    },
+    {
+      "username": "petugas.l2t.contoh",
+      "full_name": "Petugas Lumpur Tinja Contoh",
+      "email": null,
+      "role_code": "PETUGAS_L2T"
+    },
+    {
+      "username": "surveyor.contoh",
+      "full_name": "Surveyor Lapangan Contoh",
+      "email": null,
+      "role_code": "SURVEYOR"
+    },
+    {
+      "username": "cs.contoh",
+      "full_name": "Customer Service Contoh",
+      "email": "cs.contoh@contoh.internal",
+      "role_code": "CS"
     },
     {
       "username": "pengawas.contoh",
       "full_name": "Pengawas Contoh",
+      "email": "pengawas.contoh@contoh.internal",
       "role_code": "PENGAWAS"
+    },
+    {
+      "username": "pimpinan.contoh",
+      "full_name": "Pimpinan Contoh",
+      "email": "pimpinan.contoh@contoh.internal",
+      "role_code": "PIMPINAN"
     }
   ],
   "service_areas": [
@@ -27,6 +54,8 @@
     {
       "code": "ARM-CONTOH-01",
       "plate_number": "BG 0000 CONTOH",
+      "vehicle_type": "Truk Tangki Contoh",
+      "capacity_liter": 4000,
       "status": "AKTIF"
     }
   ],
@@ -58,28 +87,38 @@
     {
       "customer_code": "PLG-CONTOH-001",
       "full_name": "Pelanggan Contoh Satu",
-      "identity_number": null,
-      "phone_number": null,
-      "address": "Alamat Contoh",
+      "identity_number": "0000000000000001",
+      "phone_number": "0800-0000-0001",
+      "address": "Jl. Contoh Raya No. 1, Wilayah Contoh",
       "customer_status": "PELANGGAN",
-      "latitude": null,
-      "longitude": null
+      "latitude": -2.9909340,
+      "longitude": 104.7565540
     },
     {
       "customer_code": "PLG-CONTOH-002",
       "full_name": "Calon Pelanggan Contoh Dua",
-      "identity_number": null,
-      "phone_number": null,
-      "address": "Alamat Contoh Dua",
+      "identity_number": "0000000000000002",
+      "phone_number": "0800-0000-0002",
+      "address": "Jl. Contoh Raya No. 2, Wilayah Contoh",
       "customer_status": "CALON",
-      "latitude": null,
-      "longitude": null
+      "latitude": -2.9912500,
+      "longitude": 104.7571200
     }
   ],
   "third_party_companies": [
     {
       "company_code": "PTK-CONTOH-001",
-      "name": "Perusahaan Contoh"
+      "name": "Perusahaan Contoh",
+      "contact_person": "Kontak Contoh",
+      "phone_number": "0800-0000-0099"
+    }
+  ],
+  "company_vehicles": [
+    {
+      "company_code": "PTK-CONTOH-001",
+      "plate_number": "BG 9999 CONTOH",
+      "vehicle_type": "Truk Tangki Pihak Ketiga Contoh",
+      "capacity_liter": 5000
     }
   ],
   "assets": [
@@ -102,6 +141,8 @@
   "manholes": [
     {
       "manhole_code": "MH-CONTOH-001",
+      "latitude": -2.9910500,
+      "longitude": 104.7568000,
       "condition_status": "BELUM_DIPERIKSA",
       "update_status": "BELUM_DIPERBARUI",
       "source_system": "SISTEM"

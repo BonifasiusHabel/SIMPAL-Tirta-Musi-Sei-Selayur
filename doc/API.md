@@ -13,7 +13,7 @@ Backend API Next.js TypeScript di atas HTTPS. PWA dan aplikasi Android pendampin
 - Impor memakai pratinjau, validasi baris, laporan kesalahan, lalu konfirmasi impor.
 - Endpoint SCADA bersifat read-only untuk data bacaan. Tidak ada endpoint pengendalian pompa atau peralatan.
 
-## Endpoint (76 endpoint)
+## Endpoint (92 endpoint)
 | Metode | Path | Fungsi | Peran | FR |
 |---|---|---|---|---|
 | POST | `/api/auth/login` | Masuk sistem | Semua | FR-UMUM-01 |
@@ -42,6 +42,12 @@ Backend API Next.js TypeScript di atas HTTPS. PWA dan aplikasi Android pendampin
 | GET | `/api/desludging-schedules/reminders` | Pengingat penyedotan berkala | Pengawas CS | FR-L2T-06 |
 | GET | `/api/third-party-companies` | Daftar perusahaan pihak ketiga | Operator Pengawas Admin | FR-LPK-06 |
 | POST | `/api/third-party-companies` | Tambah perusahaan pihak ketiga | Operator Admin | FR-LPK-06 |
+| GET | `/api/third-party-companies/{id}/vehicles` | Daftar kendaraan perusahaan pihak ketiga | Operator Pengawas Admin | FR-LPK-06 |
+| POST | `/api/third-party-companies/{id}/vehicles` | Tambah kendaraan perusahaan pihak ketiga | Operator Admin | FR-LPK-06 |
+| PATCH | `/api/company-vehicles/{id}` | Ubah atau nonaktifkan kendaraan pihak ketiga | Operator Admin | FR-LPK-06 |
+| GET | `/api/tariff-configs` | Daftar konfigurasi tarif dan pajak | Admin Pengawas Operator | FR-LPK-02 |
+| POST | `/api/tariff-configs` | Tambah konfigurasi tarif menunggu validasi atau resmi | Admin | FR-LPK-02 |
+| PATCH | `/api/tariff-configs/{id}` | Ubah status atau nilai tarif resmi | Admin | FR-LPK-02 |
 | GET | `/api/waste-disposals` | Daftar pembuangan limbah | Operator Pengawas Admin | FR-LPK-01 |
 | POST | `/api/waste-disposals` | Catat pembuangan dan hitung bayar | Operator | FR-LPK-02 |
 | GET | `/api/waste-disposals/{id}` | Rincian pembuangan | Operator Pengawas Admin | FR-LPK-01 |
@@ -66,10 +72,14 @@ Backend API Next.js TypeScript di atas HTTPS. PWA dan aplikasi Android pendampin
 | GET | `/api/assets/{id}` | Rincian aset dan riwayat | Operator Pengawas Admin | FR-AST-02 |
 | POST | `/api/assets/{id}/maintenance-logs` | Catat gangguan atau pemeliharaan | Operator | FR-AST-02 |
 | POST | `/api/imports/simas` | Impor atau sinkron aset SIMAS | Admin Operator | FR-AST-01 |
+| GET | `/api/scada/points` | Daftar titik ukur dan batas wajar SCADA | Operator Pengawas Admin | FR-AST-05 |
+| POST | `/api/scada/points` | Tambah titik ukur SCADA | Operator Admin | FR-AST-05 |
+| PATCH | `/api/scada/points/{id}` | Ubah parameter atau batas wajar titik ukur SCADA | Operator Admin | FR-AST-05 |
 | GET | `/api/scada/readings/latest` | Bacaan SCADA terakhir | Operator Pengawas Pimpinan ringkas | FR-DASH-05 |
 | GET | `/api/scada/readings` | Daftar bacaan SCADA per periode | Operator Pengawas | FR-AST-03 |
 | POST | `/api/scada/imports` | Impor bacaan SCADA read-only | Adapter atau Admin | FR-AST-03 |
 | GET | `/api/scada/alerts` | Peringatan data SCADA | Operator Pengawas | FR-AST-05 |
+| GET | `/api/operational-notes` | Daftar catatan operasional harian | Operator Pengawas Pimpinan | FR-AST-06 |
 | POST | `/api/operational-notes` | Catatan operasional harian | Operator | FR-AST-06 |
 | GET | `/api/map/layers` | Lapisan peta pipa manhole pelanggan keluhan | Sesuai hak | FR-PETA-01 |
 | GET | `/api/pipe-segments` | Daftar dan cari segmen pipa | Sesuai hak | FR-PETA-02 |
@@ -87,11 +97,17 @@ Backend API Next.js TypeScript di atas HTTPS. PWA dan aplikasi Android pendampin
 | POST | `/api/users/{id}/reset-password` | Atur ulang kata sandi | Admin | FR-ADM-05 |
 | GET | `/api/reference-data/{type}` | Data referensi | Semua sesuai hak | FR-ADM-02 |
 | POST | `/api/reference-data/{type}` | Tambah data referensi | Admin | FR-ADM-02 |
+| PATCH | `/api/reference-data/{type}/{id}` | Ubah atau nonaktifkan data referensi | Admin | FR-ADM-02 |
+| GET | `/api/system-settings` | Daftar pengaturan sistem | Admin | FR-ADM-02 |
+| PATCH | `/api/system-settings/{key}` | Ubah pengaturan sistem | Admin | FR-ADM-02 |
 | GET | `/api/audit-logs` | Audit log | Admin Pengawas lihat | FR-ADM-03 |
 | GET | `/api/notifications` | Pemberitahuan pengguna | Semua | FR-UMUM-06 |
+| PATCH | `/api/notifications/{id}/read` | Tandai pemberitahuan sudah dibaca | Semua | FR-UMUM-06 |
 | POST | `/api/attachments` | Unggah foto atau berkas | Sesuai hak entitas | FR-SRV-02 |
+| GET | `/api/attachments/{id}` | Unduh atau pratinjau berkas terproteksi RBAC | Sesuai hak entitas | FR-SRV-02 |
 | POST | `/api/backups` | Jalankan pencadangan | Admin | FR-ADM-04 |
 | GET | `/api/backups` | Riwayat pencadangan | Admin | FR-ADM-04 |
+| POST | `/api/backups/{id}/restore` | Uji pemulihan cadangan pada lingkungan uji | Admin | FR-ADM-04 |
 
 ## Contoh respons daftar
 ```json

@@ -1,26 +1,27 @@
 openapi: 3.0.3
 info:
   title: API Sistem Informasi IPAL Perumda Tirta Musi
-  version: 0.2.0
-  description: Draf kontrak API untuk validasi wawancara. HTTPS wajib. SCADA read-only.
+  version: 0.2.1
+  description: Kontrak API backend Next.js TypeScript untuk PWA dan aplikasi pendamping. HTTPS wajib, RBAC diperiksa di server, PII disamarkan bagi peran tanpa hak, dan SCADA bersifat read-only.
 servers:
   - url: https://contoh.internal/api
     description: Contoh alamat, diganti alamat resmi perusahaan
 security:
-  - sessionAuth: []
+  - cookieAuth: []
+  - bearerAuth: []
 paths:
   /auth/login:
     post:
-      summary: Masuk sistem
-      description: Peran Semua. Kebutuhan FR-UMUM-01.
-      operationId: POST__auth_login
+      summary: 'Masuk sistem'
+      description: 'Peran: Semua. Kebutuhan: FR-UMUM-01.'
+      operationId: POST_auth_login
+      security: []
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/LoginRequest'
       responses:
         '200':
           description: Berhasil
@@ -29,29 +30,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /auth/logout:
     post:
-      summary: Keluar sistem
-      description: Peran Semua. Kebutuhan FR-UMUM-01.
-      operationId: POST__auth_logout
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
+      summary: 'Keluar sistem'
+      description: 'Peran: Semua. Kebutuhan: FR-UMUM-01.'
+      operationId: POST_auth_logout
       responses:
         '200':
           description: Berhasil
@@ -60,22 +54,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /auth/me:
     get:
-      summary: Profil dan peran pengguna masuk
-      description: Peran Semua. Kebutuhan FR-UMUM-02.
-      operationId: GET__auth_me
+      summary: 'Profil dan peran pengguna masuk'
+      description: 'Peran: Semua. Kebutuhan: FR-UMUM-02.'
+      operationId: GET_auth_me
       responses:
         '200':
           description: Berhasil
@@ -84,29 +78,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /auth/change-password:
     post:
-      summary: Ganti kata sandi sendiri
-      description: Peran Semua. Kebutuhan FR-ADM-05.
-      operationId: POST__auth_change_password
+      summary: 'Ganti kata sandi sendiri'
+      description: 'Peran: Semua. Kebutuhan: FR-ADM-05.'
+      operationId: POST_auth_change_password
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/ChangePasswordRequest'
       responses:
         '200':
           description: Berhasil
@@ -115,22 +108,25 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /dashboard/summary:
     get:
-      summary: Ringkasan dashboard per periode
-      description: Peran Semua sesuai hak. Kebutuhan FR-DASH-01.
-      operationId: GET__dashboard_summary
+      summary: 'Ringkasan dashboard per periode'
+      description: 'Peran: Semua sesuai hak. Kebutuhan: FR-DASH-01.'
+      operationId: GET_dashboard_summary
+      parameters:
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
@@ -139,22 +135,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /dashboard/schedules/today:
     get:
-      summary: Jadwal penyedotan hari ini
-      description: Peran Semua sesuai hak. Kebutuhan FR-DASH-02.
-      operationId: GET__dashboard_schedules_today
+      summary: 'Jadwal penyedotan hari ini'
+      description: 'Peran: Semua sesuai hak. Kebutuhan: FR-DASH-02.'
+      operationId: GET_dashboard_schedules_today
       responses:
         '200':
           description: Berhasil
@@ -163,22 +159,25 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /dashboard/trends:
     get:
-      summary: Grafik tren layanan keluhan pembuangan
-      description: Peran Pengawas Pimpinan Admin. Kebutuhan FR-DASH-06.
-      operationId: GET__dashboard_trends
+      summary: 'Grafik tren layanan keluhan pembuangan'
+      description: 'Peran: Pengawas Pimpinan Admin. Kebutuhan: FR-DASH-06.'
+      operationId: GET_dashboard_trends
+      parameters:
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
@@ -187,76 +186,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /customers:
     get:
-      summary: Daftar pelanggan
-      description: Peran CS Pengawas Admin Operator lihat. Kebutuhan FR-PLG-01.
-      operationId: GET__customers
+      summary: 'Daftar pelanggan'
+      description: 'Peran: CS Pengawas Admin Operator lihat. Kebutuhan: FR-PLG-01.'
+      operationId: GET_customers
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
     post:
-      summary: Tambah pelanggan atau calon pelanggan
-      description: Peran CS Admin. Kebutuhan FR-PLG-01.
-      operationId: POST__customers
+      summary: 'Tambah pelanggan atau calon pelanggan'
+      description: 'Peran: CS Admin. Kebutuhan: FR-PLG-01.'
+      operationId: POST_customers
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/CustomerCreateRequest'
       responses:
-        '200':
-          description: Berhasil
+        '201':
+          description: Berhasil dibuat
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /customers/{id}:
     get:
-      summary: Rincian dan riwayat pelanggan
-      description: Peran Sesuai hak, data pribadi tersamar. Kebutuhan FR-PLG-05.
-      operationId: GET__customers__id
+      summary: 'Rincian dan riwayat pelanggan'
+      description: 'Peran: Sesuai hak, data pribadi tersamar. Kebutuhan: FR-PLG-05.'
+      operationId: GET_customers_id
       parameters:
         - name: id
           in: path
@@ -271,21 +277,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
     patch:
-      summary: Ubah pelanggan
-      description: Peran CS Admin. Kebutuhan FR-PLG-01.
-      operationId: PATCH__customers__id
+      summary: 'Ubah pelanggan'
+      description: 'Peran: CS Admin. Kebutuhan: FR-PLG-01.'
+      operationId: PATCH_customers_id
       parameters:
         - name: id
           in: path
@@ -293,12 +299,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/CustomerUpdateRequest'
       responses:
         '200':
           description: Berhasil
@@ -307,22 +312,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /customers/{id}/deactivate:
     post:
-      summary: Nonaktifkan pelanggan beralasan
-      description: Peran CS Admin. Kebutuhan FR-UMUM-05.
-      operationId: POST__customers__id__deactivate
+      summary: 'Nonaktifkan pelanggan beralasan'
+      description: 'Peran: CS Admin. Kebutuhan: FR-UMUM-05.'
+      operationId: POST_customers_id_deactivate
       parameters:
         - name: id
           in: path
@@ -330,12 +335,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/ReasonRequest'
       responses:
         '200':
           description: Berhasil
@@ -344,22 +348,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /customers/{id}/convert:
     post:
-      summary: Calon pelanggan menjadi pelanggan
-      description: Peran CS Pengawas. Kebutuhan FR-PLG-06.
-      operationId: POST__customers__id__convert
+      summary: 'Calon pelanggan menjadi pelanggan'
+      description: 'Peran: CS Pengawas. Kebutuhan: FR-PLG-06.'
+      operationId: POST_customers_id_convert
       parameters:
         - name: id
           in: path
@@ -367,12 +371,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/CustomerConvertRequest'
       responses:
         '200':
           description: Berhasil
@@ -381,22 +384,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /customers/duplicates:
     get:
-      summary: Periksa kemiripan pelanggan
-      description: Peran CS Admin. Kebutuhan FR-PLG-03.
-      operationId: GET__customers_duplicates
+      summary: 'Periksa kemiripan pelanggan'
+      description: 'Peran: CS Admin. Kebutuhan: FR-PLG-03.'
+      operationId: GET_customers_duplicates
+      parameters:
+        - $ref: '#/components/parameters/SearchParam'
       responses:
         '200':
           description: Berhasil
@@ -405,76 +410,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /service-requests:
     get:
-      summary: Daftar pengajuan penyedotan
-      description: Peran CS Pengawas Petugas terbatas. Kebutuhan FR-L2T-01.
-      operationId: GET__service_requests
+      summary: 'Daftar pengajuan penyedotan'
+      description: 'Peran: CS Pengawas Petugas terbatas. Kebutuhan: FR-L2T-01.'
+      operationId: GET_service_requests
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
     post:
-      summary: Catat pengajuan penyedotan
-      description: Peran CS. Kebutuhan FR-L2T-01.
-      operationId: POST__service_requests
+      summary: 'Catat pengajuan penyedotan'
+      description: 'Peran: CS. Kebutuhan: FR-L2T-01.'
+      operationId: POST_service_requests
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/ServiceRequestCreateRequest'
       responses:
-        '200':
-          description: Berhasil
+        '201':
+          description: Berhasil dibuat
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /service-requests/{id}:
     get:
-      summary: Rincian pengajuan
-      description: Peran Sesuai hak. Kebutuhan FR-L2T-01.
-      operationId: GET__service_requests__id
+      summary: 'Rincian pengajuan'
+      description: 'Peran: Sesuai hak. Kebutuhan: FR-L2T-01.'
+      operationId: GET_service_requests_id
       parameters:
         - name: id
           in: path
@@ -489,22 +501,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /service-requests/{id}/verify:
     post:
-      summary: Verifikasi pengajuan
-      description: Peran Pengawas. Kebutuhan FR-L2T-02.
-      operationId: POST__service_requests__id__verify
+      summary: 'Verifikasi pengajuan'
+      description: 'Peran: Pengawas. Kebutuhan: FR-L2T-02.'
+      operationId: POST_service_requests_id_verify
       parameters:
         - name: id
           in: path
@@ -512,12 +524,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/ServiceRequestVerifyRequest'
       responses:
         '200':
           description: Berhasil
@@ -526,76 +537,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /desludging-schedules:
     get:
-      summary: Daftar jadwal penyedotan
-      description: Peran Pengawas Petugas CS. Kebutuhan FR-L2T-03.
-      operationId: GET__desludging_schedules
+      summary: 'Daftar jadwal penyedotan'
+      description: 'Peran: Pengawas Petugas CS. Kebutuhan: FR-L2T-03.'
+      operationId: GET_desludging_schedules
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
     post:
-      summary: Buat jadwal armada dan petugas
-      description: Peran Pengawas. Kebutuhan FR-L2T-03.
-      operationId: POST__desludging_schedules
+      summary: 'Buat jadwal armada dan petugas'
+      description: 'Peran: Pengawas. Kebutuhan: FR-L2T-03.'
+      operationId: POST_desludging_schedules
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/DesludgingScheduleCreateRequest'
       responses:
-        '200':
-          description: Berhasil
+        '201':
+          description: Berhasil dibuat
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /desludging-schedules/{id}/status:
     patch:
-      summary: Perbarui status pekerjaan dan bukti
-      description: Peran Petugas Pengawas. Kebutuhan FR-L2T-04.
-      operationId: PATCH__desludging_schedules__id__status
+      summary: 'Perbarui status pekerjaan dan bukti'
+      description: 'Peran: Petugas Pengawas. Kebutuhan: FR-L2T-04.'
+      operationId: PATCH_desludging_schedules_id_status
       parameters:
         - name: id
           in: path
@@ -603,12 +621,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/DesludgingScheduleStatusRequest'
       responses:
         '200':
           description: Berhasil
@@ -617,22 +634,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /desludging-schedules/{id}/confirm:
     post:
-      summary: Konfirmasi hasil penyedotan
-      description: Peran Pengawas. Kebutuhan FR-L2T-05.
-      operationId: POST__desludging_schedules__id__confirm
+      summary: 'Konfirmasi hasil penyedotan'
+      description: 'Peran: Pengawas. Kebutuhan: FR-L2T-05.'
+      operationId: POST_desludging_schedules_id_confirm
       parameters:
         - name: id
           in: path
@@ -640,12 +657,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/DesludgingScheduleConfirmRequest'
       responses:
         '200':
           description: Berhasil
@@ -654,22 +670,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /desludging-schedules/{id}/reschedule:
     post:
-      summary: Jadwal ulang atau batal beralasan
-      description: Peran Pengawas. Kebutuhan FR-L2T-08.
-      operationId: POST__desludging_schedules__id__reschedule
+      summary: 'Jadwal ulang atau batal beralasan'
+      description: 'Peran: Pengawas. Kebutuhan: FR-L2T-08.'
+      operationId: POST_desludging_schedules_id_reschedule
       parameters:
         - name: id
           in: path
@@ -677,12 +693,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/DesludgingScheduleRescheduleRequest'
       responses:
         '200':
           description: Berhasil
@@ -691,76 +706,199 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /desludging-schedules/reminders:
     get:
-      summary: Pengingat penyedotan berkala
-      description: Peran Pengawas CS. Kebutuhan FR-L2T-06.
-      operationId: GET__desludging_schedules_reminders
+      summary: 'Pengingat penyedotan berkala'
+      description: 'Peran: Pengawas CS. Kebutuhan: FR-L2T-06.'
+      operationId: GET_desludging_schedules_reminders
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /third-party-companies:
     get:
-      summary: Daftar perusahaan pihak ketiga
-      description: Peran Operator Pengawas Admin. Kebutuhan FR-LPK-06.
-      operationId: GET__third_party_companies
+      summary: 'Daftar perusahaan pihak ketiga'
+      description: 'Peran: Operator Pengawas Admin. Kebutuhan: FR-LPK-06.'
+      operationId: GET_third_party_companies
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
     post:
-      summary: Tambah perusahaan pihak ketiga
-      description: Peran Operator Admin. Kebutuhan FR-LPK-06.
-      operationId: POST__third_party_companies
+      summary: 'Tambah perusahaan pihak ketiga'
+      description: 'Peran: Operator Admin. Kebutuhan: FR-LPK-06.'
+      operationId: POST_third_party_companies
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/ThirdPartyCompanyCreateRequest'
+      responses:
+        '201':
+          description: Berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /third-party-companies/{id}/vehicles:
+    get:
+      summary: 'Daftar kendaraan perusahaan pihak ketiga'
+      description: 'Peran: Operator Pengawas Admin. Kebutuhan: FR-LPK-06.'
+      operationId: GET_third_party_companies_id_vehicles
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    post:
+      summary: 'Tambah kendaraan perusahaan pihak ketiga'
+      description: 'Peran: Operator Admin. Kebutuhan: FR-LPK-06.'
+      operationId: POST_third_party_companies_id_vehicles
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyVehicleCreateRequest'
+      responses:
+        '201':
+          description: Berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /company-vehicles/{id}:
+    patch:
+      summary: 'Ubah atau nonaktifkan kendaraan pihak ketiga'
+      description: 'Peran: Operator Admin. Kebutuhan: FR-LPK-06.'
+      operationId: PATCH_company_vehicles_id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyVehicleUpdateRequest'
       responses:
         '200':
           description: Berhasil
@@ -769,76 +907,180 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
+  /tariff-configs:
+    get:
+      summary: 'Daftar konfigurasi tarif dan pajak'
+      description: 'Peran: Admin Pengawas Operator. Kebutuhan: FR-LPK-02.'
+      operationId: GET_tariff_configs
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    post:
+      summary: 'Tambah konfigurasi tarif menunggu validasi atau resmi'
+      description: 'Peran: Admin. Kebutuhan: FR-LPK-02.'
+      operationId: POST_tariff_configs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TariffConfigCreateRequest'
+      responses:
+        '201':
+          description: Berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /tariff-configs/{id}:
+    patch:
+      summary: 'Ubah status atau nilai tarif resmi'
+      description: 'Peran: Admin. Kebutuhan: FR-LPK-02.'
+      operationId: PATCH_tariff_configs_id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TariffConfigUpdateRequest'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /waste-disposals:
     get:
-      summary: Daftar pembuangan limbah
-      description: Peran Operator Pengawas Admin. Kebutuhan FR-LPK-01.
-      operationId: GET__waste_disposals
+      summary: 'Daftar pembuangan limbah'
+      description: 'Peran: Operator Pengawas Admin. Kebutuhan: FR-LPK-01.'
+      operationId: GET_waste_disposals
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
     post:
-      summary: Catat pembuangan dan hitung bayar
-      description: Peran Operator. Kebutuhan FR-LPK-02.
-      operationId: POST__waste_disposals
+      summary: 'Catat pembuangan dan hitung bayar'
+      description: 'Peran: Operator. Kebutuhan: FR-LPK-02.'
+      operationId: POST_waste_disposals
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/WasteDisposalCreateRequest'
       responses:
-        '200':
-          description: Berhasil
+        '201':
+          description: Berhasil dibuat
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /waste-disposals/{id}:
     get:
-      summary: Rincian pembuangan
-      description: Peran Operator Pengawas Admin. Kebutuhan FR-LPK-01.
-      operationId: GET__waste_disposals__id
+      summary: 'Rincian pembuangan'
+      description: 'Peran: Operator Pengawas Admin. Kebutuhan: FR-LPK-01.'
+      operationId: GET_waste_disposals_id
       parameters:
         - name: id
           in: path
@@ -853,22 +1095,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /waste-disposals/{id}/cancel:
     post:
-      summary: Batalkan transaksi beralasan
-      description: Peran Operator dengan persetujuan Pengawas. Kebutuhan FR-LPK-04.
-      operationId: POST__waste_disposals__id__cancel
+      summary: 'Batalkan transaksi beralasan'
+      description: 'Peran: Operator dengan persetujuan Pengawas. Kebutuhan: FR-LPK-04.'
+      operationId: POST_waste_disposals_id_cancel
       parameters:
         - name: id
           in: path
@@ -876,12 +1118,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/ReasonRequest'
       responses:
         '200':
           description: Berhasil
@@ -890,22 +1131,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /waste-disposals/{id}/receipt:
     post:
-      summary: Terbitkan kwitansi
-      description: Peran Operator. Kebutuhan FR-LPK-03.
-      operationId: POST__waste_disposals__id__receipt
+      summary: 'Terbitkan kwitansi'
+      description: 'Peran: Operator. Kebutuhan: FR-LPK-03.'
+      operationId: POST_waste_disposals_id_receipt
       parameters:
         - name: id
           in: path
@@ -920,29 +1161,29 @@ paths:
               type: object
               additionalProperties: true
       responses:
-        '200':
-          description: Berhasil
+        '201':
+          description: Berhasil dibuat
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /receipts/{id}/print:
     get:
-      summary: Data cetak kwitansi, cetak ulang sebagai salinan
-      description: Peran Operator Pengawas Admin. Kebutuhan FR-LPK-03.
-      operationId: GET__receipts__id__print
+      summary: 'Data cetak kwitansi, cetak ulang sebagai salinan'
+      description: 'Peran: Operator Pengawas Admin. Kebutuhan: FR-LPK-03.'
+      operationId: GET_receipts_id_print
       parameters:
         - name: id
           in: path
@@ -957,22 +1198,25 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /waste-disposals/recap:
     get:
-      summary: Rekap harian dan bulanan
-      description: Peran Operator Pengawas Pimpinan. Kebutuhan FR-LPK-05.
-      operationId: GET__waste_disposals_recap
+      summary: 'Rekap harian dan bulanan'
+      description: 'Peran: Operator Pengawas Pimpinan. Kebutuhan: FR-LPK-05.'
+      operationId: GET_waste_disposals_recap
+      parameters:
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
@@ -981,76 +1225,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /surveys:
     get:
-      summary: Daftar survei
-      description: Peran Surveyor terbatas Pengawas CS. Kebutuhan FR-SRV-01.
-      operationId: GET__surveys
+      summary: 'Daftar survei'
+      description: 'Peran: Surveyor terbatas Pengawas CS. Kebutuhan: FR-SRV-01.'
+      operationId: GET_surveys
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
     post:
-      summary: Buat survei atau draf
-      description: Peran Surveyor. Kebutuhan FR-SRV-06.
-      operationId: POST__surveys
+      summary: 'Buat survei atau draf'
+      description: 'Peran: Surveyor. Kebutuhan: FR-SRV-06.'
+      operationId: POST_surveys
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/SurveyCreateRequest'
       responses:
-        '200':
-          description: Berhasil
+        '201':
+          description: Berhasil dibuat
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /surveys/{id}:
     get:
-      summary: Rincian survei
-      description: Peran Sesuai hak. Kebutuhan FR-SRV-02.
-      operationId: GET__surveys__id
+      summary: 'Rincian survei'
+      description: 'Peran: Sesuai hak. Kebutuhan: FR-SRV-02.'
+      operationId: GET_surveys_id
       parameters:
         - name: id
           in: path
@@ -1065,21 +1316,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
     patch:
-      summary: Perbarui survei
-      description: Peran Surveyor Pengawas. Kebutuhan FR-SRV-01.
-      operationId: PATCH__surveys__id
+      summary: 'Perbarui survei'
+      description: 'Peran: Surveyor Pengawas. Kebutuhan: FR-SRV-01.'
+      operationId: PATCH_surveys_id
       parameters:
         - name: id
           in: path
@@ -1087,12 +1338,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/SurveyCreateRequest'
       responses:
         '200':
           description: Berhasil
@@ -1101,22 +1351,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /surveys/{id}/review:
     post:
-      summary: Periksa survei dan tindak lanjut
-      description: Peran Pengawas. Kebutuhan FR-SRV-04.
-      operationId: POST__surveys__id__review
+      summary: 'Periksa survei dan tindak lanjut'
+      description: 'Peran: Pengawas. Kebutuhan: FR-SRV-04.'
+      operationId: POST_surveys_id_review
       parameters:
         - name: id
           in: path
@@ -1124,12 +1374,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/SurveyReviewRequest'
       responses:
         '200':
           description: Berhasil
@@ -1138,29 +1387,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /imports/mwater:
     post:
-      summary: Impor data survei mWater
-      description: Peran Admin Pengawas. Kebutuhan FR-SRV-05.
-      operationId: POST__imports_mwater
+      summary: 'Impor data survei mWater'
+      description: 'Peran: Admin Pengawas. Kebutuhan: FR-SRV-05.'
+      operationId: POST_imports_mwater
       requestBody:
-        required: false
+        required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/FileUploadRequest'
       responses:
         '200':
           description: Berhasil
@@ -1169,76 +1417,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /complaints:
     get:
-      summary: Daftar tiket keluhan
-      description: Peran CS Pengawas Petugas terbatas. Kebutuhan FR-KLH-01.
-      operationId: GET__complaints
+      summary: 'Daftar tiket keluhan'
+      description: 'Peran: CS Pengawas Petugas terbatas. Kebutuhan: FR-KLH-01.'
+      operationId: GET_complaints
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
     post:
-      summary: Catat keluhan
-      description: Peran CS. Kebutuhan FR-KLH-01.
-      operationId: POST__complaints
+      summary: 'Catat keluhan'
+      description: 'Peran: CS. Kebutuhan: FR-KLH-01.'
+      operationId: POST_complaints
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/ComplaintCreateRequest'
       responses:
-        '200':
-          description: Berhasil
+        '201':
+          description: Berhasil dibuat
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /complaints/{id}:
     get:
-      summary: Rincian dan riwayat keluhan
-      description: Peran Sesuai hak. Kebutuhan FR-KLH-03.
-      operationId: GET__complaints__id
+      summary: 'Rincian dan riwayat keluhan'
+      description: 'Peran: Sesuai hak. Kebutuhan: FR-KLH-03.'
+      operationId: GET_complaints_id
       parameters:
         - name: id
           in: path
@@ -1253,22 +1508,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /complaints/{id}/assign:
     post:
-      summary: Tugaskan keluhan
-      description: Peran CS Pengawas. Kebutuhan FR-KLH-02.
-      operationId: POST__complaints__id__assign
+      summary: 'Tugaskan keluhan'
+      description: 'Peran: CS Pengawas. Kebutuhan: FR-KLH-02.'
+      operationId: POST_complaints_id_assign
       parameters:
         - name: id
           in: path
@@ -1276,12 +1531,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/ComplaintAssignRequest'
       responses:
         '200':
           description: Berhasil
@@ -1290,22 +1544,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /complaints/{id}/actions:
     post:
-      summary: Catat tindakan dan status
-      description: Peran Petugas CS Pengawas. Kebutuhan FR-KLH-03.
-      operationId: POST__complaints__id__actions
+      summary: 'Catat tindakan dan status'
+      description: 'Peran: Petugas CS Pengawas. Kebutuhan: FR-KLH-03.'
+      operationId: POST_complaints_id_actions
       parameters:
         - name: id
           in: path
@@ -1313,36 +1567,35 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/ComplaintActionCreateRequest'
       responses:
-        '200':
-          description: Berhasil
+        '201':
+          description: Berhasil dibuat
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /complaints/{id}/close:
     post:
-      summary: Konfirmasi dan tutup keluhan
-      description: Peran CS Pengawas. Kebutuhan FR-KLH-04.
-      operationId: POST__complaints__id__close
+      summary: 'Konfirmasi dan tutup keluhan'
+      description: 'Peran: CS Pengawas. Kebutuhan: FR-KLH-04.'
+      operationId: POST_complaints_id_close
       parameters:
         - name: id
           in: path
@@ -1350,12 +1603,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/ComplaintCloseRequest'
       responses:
         '200':
           description: Berhasil
@@ -1364,22 +1616,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /complaints/{id}/reopen:
     post:
-      summary: Buka kembali keluhan beralasan
-      description: Peran CS Pengawas. Kebutuhan FR-KLH-04.
-      operationId: POST__complaints__id__reopen
+      summary: 'Buka kembali keluhan beralasan'
+      description: 'Peran: CS Pengawas. Kebutuhan: FR-KLH-04.'
+      operationId: POST_complaints_id_reopen
       parameters:
         - name: id
           in: path
@@ -1387,12 +1639,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/ReasonRequest'
       responses:
         '200':
           description: Berhasil
@@ -1401,46 +1652,54 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /assets:
     get:
-      summary: Daftar aset SIMAS
-      description: Peran Operator Pengawas Admin. Kebutuhan FR-AST-01.
-      operationId: GET__assets
+      summary: 'Daftar aset SIMAS'
+      description: 'Peran: Operator Pengawas Admin. Kebutuhan: FR-AST-01.'
+      operationId: GET_assets
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /assets/{id}:
     get:
-      summary: Rincian aset dan riwayat
-      description: Peran Operator Pengawas Admin. Kebutuhan FR-AST-02.
-      operationId: GET__assets__id
+      summary: 'Rincian aset dan riwayat'
+      description: 'Peran: Operator Pengawas Admin. Kebutuhan: FR-AST-02.'
+      operationId: GET_assets_id
       parameters:
         - name: id
           in: path
@@ -1455,22 +1714,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /assets/{id}/maintenance-logs:
     post:
-      summary: Catat gangguan atau pemeliharaan
-      description: Peran Operator. Kebutuhan FR-AST-02.
-      operationId: POST__assets__id__maintenance_logs
+      summary: 'Catat gangguan atau pemeliharaan'
+      description: 'Peran: Operator. Kebutuhan: FR-AST-02.'
+      operationId: POST_assets_id_maintenance_logs
       parameters:
         - name: id
           in: path
@@ -1478,43 +1737,41 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/AssetMaintenanceLogCreateRequest'
       responses:
-        '200':
-          description: Berhasil
+        '201':
+          description: Berhasil dibuat
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /imports/simas:
     post:
-      summary: Impor atau sinkron aset SIMAS
-      description: Peran Admin Operator. Kebutuhan FR-AST-01.
-      operationId: POST__imports_simas
+      summary: 'Impor atau sinkron aset SIMAS'
+      description: 'Peran: Admin Operator. Kebutuhan: FR-AST-01.'
+      operationId: POST_imports_simas
       requestBody:
-        required: false
+        required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/FileUploadRequest'
       responses:
         '200':
           description: Berhasil
@@ -1523,22 +1780,119 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
+  /scada/points:
+    get:
+      summary: 'Daftar titik ukur dan batas wajar SCADA'
+      description: 'Peran: Operator Pengawas Admin. Kebutuhan: FR-AST-05.'
+      operationId: GET_scada_points
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    post:
+      summary: 'Tambah titik ukur SCADA'
+      description: 'Peran: Operator Admin. Kebutuhan: FR-AST-05.'
+      operationId: POST_scada_points
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScadaPointCreateRequest'
+      responses:
+        '201':
+          description: Berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /scada/points/{id}:
+    patch:
+      summary: 'Ubah parameter atau batas wajar titik ukur SCADA'
+      description: 'Peran: Operator Admin. Kebutuhan: FR-AST-05.'
+      operationId: PATCH_scada_points_id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScadaPointCreateRequest'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /scada/readings/latest:
     get:
-      summary: Bacaan SCADA terakhir
-      description: Peran Operator Pengawas Pimpinan ringkas. Kebutuhan FR-DASH-05.
-      operationId: GET__scada_readings_latest
+      summary: 'Bacaan SCADA terakhir'
+      description: 'Peran: Operator Pengawas Pimpinan ringkas. Kebutuhan: FR-DASH-05.'
+      operationId: GET_scada_readings_latest
       responses:
         '200':
           description: Berhasil
@@ -1547,53 +1901,60 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /scada/readings:
     get:
-      summary: Daftar bacaan SCADA per periode
-      description: Peran Operator Pengawas. Kebutuhan FR-AST-03.
-      operationId: GET__scada_readings
+      summary: 'Daftar bacaan SCADA per periode'
+      description: 'Peran: Operator Pengawas. Kebutuhan: FR-AST-03.'
+      operationId: GET_scada_readings
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /scada/imports:
     post:
-      summary: Impor bacaan SCADA read-only
-      description: Peran Adapter atau Admin. Kebutuhan FR-AST-03.
-      operationId: POST__scada_imports
+      summary: 'Impor bacaan SCADA read-only'
+      description: 'Peran: Adapter atau Admin. Kebutuhan: FR-AST-03.'
+      operationId: POST_scada_imports
       requestBody:
-        required: false
+        required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/FileUploadRequest'
       responses:
         '200':
           description: Berhasil
@@ -1602,77 +1963,115 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /scada/alerts:
     get:
-      summary: Peringatan data SCADA
-      description: Peran Operator Pengawas. Kebutuhan FR-AST-05.
-      operationId: GET__scada_alerts
+      summary: 'Peringatan data SCADA'
+      description: 'Peran: Operator Pengawas. Kebutuhan: FR-AST-05.'
+      operationId: GET_scada_alerts
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /operational-notes:
+    get:
+      summary: 'Daftar catatan operasional harian'
+      description: 'Peran: Operator Pengawas Pimpinan. Kebutuhan: FR-AST-06.'
+      operationId: GET_operational_notes
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
     post:
-      summary: Catatan operasional harian
-      description: Peran Operator. Kebutuhan FR-AST-06.
-      operationId: POST__operational_notes
+      summary: 'Catatan operasional harian'
+      description: 'Peran: Operator. Kebutuhan: FR-AST-06.'
+      operationId: POST_operational_notes
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/OperationalNoteCreateRequest'
       responses:
-        '200':
-          description: Berhasil
+        '201':
+          description: Berhasil dibuat
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /map/layers:
     get:
-      summary: Lapisan peta pipa manhole pelanggan keluhan
-      description: Peran Sesuai hak. Kebutuhan FR-PETA-01.
-      operationId: GET__map_layers
+      summary: 'Lapisan peta pipa manhole pelanggan keluhan'
+      description: 'Peran: Sesuai hak. Kebutuhan: FR-PETA-01.'
+      operationId: GET_map_layers
       responses:
         '200':
           description: Berhasil
@@ -1681,70 +2080,86 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /pipe-segments:
     get:
-      summary: Daftar dan cari segmen pipa
-      description: Peran Sesuai hak. Kebutuhan FR-PETA-02.
-      operationId: GET__pipe_segments
+      summary: 'Daftar dan cari segmen pipa'
+      description: 'Peran: Sesuai hak. Kebutuhan: FR-PETA-02.'
+      operationId: GET_pipe_segments
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /manholes:
     get:
-      summary: Daftar dan cari manhole
-      description: Peran Sesuai hak. Kebutuhan FR-PETA-02.
-      operationId: GET__manholes
+      summary: 'Daftar dan cari manhole'
+      description: 'Peran: Sesuai hak. Kebutuhan: FR-PETA-02.'
+      operationId: GET_manholes
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /manholes/{id}:
     get:
-      summary: Rincian manhole
-      description: Peran Sesuai hak. Kebutuhan FR-PETA-03.
-      operationId: GET__manholes__id
+      summary: 'Rincian manhole'
+      description: 'Peran: Sesuai hak. Kebutuhan: FR-PETA-03.'
+      operationId: GET_manholes_id
       parameters:
         - name: id
           in: path
@@ -1759,21 +2174,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
     patch:
-      summary: Perbarui kondisi manhole
-      description: Peran Petugas berhak Operator Pengawas. Kebutuhan FR-PETA-03.
-      operationId: PATCH__manholes__id
+      summary: 'Perbarui kondisi manhole'
+      description: 'Peran: Petugas berhak Operator Pengawas. Kebutuhan: FR-PETA-03.'
+      operationId: PATCH_manholes_id
       parameters:
         - name: id
           in: path
@@ -1781,12 +2196,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/ManholeUpdateRequest'
       responses:
         '200':
           description: Berhasil
@@ -1795,29 +2209,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /imports/webgis:
     post:
-      summary: Impor data WebGIS PTM
-      description: Peran Admin. Kebutuhan FR-PETA-01.
-      operationId: POST__imports_webgis
+      summary: 'Impor data WebGIS PTM'
+      description: 'Peran: Admin. Kebutuhan: FR-PETA-01.'
+      operationId: POST_imports_webgis
       requestBody:
-        required: false
+        required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/FileUploadRequest'
       responses:
         '200':
           description: Berhasil
@@ -1826,28 +2239,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /reports/{reportType}:
     get:
-      summary: Laporan per modul dan periode
-      description: Peran Sesuai hak. Kebutuhan FR-LAP-01.
-      operationId: GET__reports__reportType
+      summary: 'Laporan per modul dan periode'
+      description: 'Peran: Sesuai hak. Kebutuhan: FR-LAP-01.'
+      operationId: GET_reports_reportType
       parameters:
         - name: reportType
           in: path
           required: true
           schema:
             type: string
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
@@ -1856,59 +2271,62 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /reports/{reportType}/export:
     get:
-      summary: Ekspor Excel atau PDF
-      description: Peran Sesuai hak. Kebutuhan FR-LAP-02.
-      operationId: GET__reports__reportType__export
+      summary: 'Ekspor Excel atau PDF'
+      description: 'Peran: Sesuai hak. Kebutuhan: FR-LAP-02.'
+      operationId: GET_reports_reportType_export
       parameters:
         - name: reportType
           in: path
           required: true
           schema:
             type: string
+        - $ref: '#/components/parameters/ExportFormatParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
-            application/json:
+            application/octet-stream:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                type: string
+                format: binary
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /imports/excel:
     post:
-      summary: Impor Excel dengan pratinjau
-      description: Peran Admin Pengawas. Kebutuhan FR-LAP-01.
-      operationId: POST__imports_excel
+      summary: 'Impor Excel dengan pratinjau'
+      description: 'Peran: Admin Pengawas. Kebutuhan: FR-LAP-01.'
+      operationId: POST_imports_excel
       requestBody:
-        required: false
+        required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/FileUploadRequest'
       responses:
         '200':
           description: Berhasil
@@ -1917,22 +2335,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /imports/{id}/errors:
     get:
-      summary: Laporan kesalahan impor
-      description: Peran Admin Pengawas. Kebutuhan FR-LAP-01.
-      operationId: GET__imports__id__errors
+      summary: 'Laporan kesalahan impor'
+      description: 'Peran: Admin Pengawas. Kebutuhan: FR-LAP-01.'
+      operationId: GET_imports_id_errors
       parameters:
         - name: id
           in: path
@@ -1947,76 +2365,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /users:
     get:
-      summary: Daftar pengguna
-      description: Peran Admin. Kebutuhan FR-ADM-01.
-      operationId: GET__users
+      summary: 'Daftar pengguna'
+      description: 'Peran: Admin. Kebutuhan: FR-ADM-01.'
+      operationId: GET_users
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
       responses:
         '200':
           description: Berhasil
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: '#/components/schemas/PaginatedResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
     post:
-      summary: Buat pengguna
-      description: Peran Admin. Kebutuhan FR-ADM-01.
-      operationId: POST__users
+      summary: 'Buat pengguna'
+      description: 'Peran: Admin. Kebutuhan: FR-ADM-01.'
+      operationId: POST_users
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/UserCreateRequest'
       responses:
-        '200':
-          description: Berhasil
+        '201':
+          description: Berhasil dibuat
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /users/{id}:
     patch:
-      summary: Ubah peran dan status pengguna
-      description: Peran Admin. Kebutuhan FR-ADM-01.
-      operationId: PATCH__users__id
+      summary: 'Ubah peran dan status pengguna'
+      description: 'Peran: Admin. Kebutuhan: FR-ADM-01.'
+      operationId: PATCH_users_id
       parameters:
         - name: id
           in: path
@@ -2024,12 +2449,11 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: '#/components/schemas/UserUpdateRequest'
       responses:
         '200':
           description: Berhasil
@@ -2038,22 +2462,447 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
   /users/{id}/reset-password:
     post:
-      summary: Atur ulang kata sandi
-      description: Peran Admin. Kebutuhan FR-ADM-05.
-      operationId: POST__users__id__reset_password
+      summary: 'Atur ulang kata sandi'
+      description: 'Peran: Admin. Kebutuhan: FR-ADM-05.'
+      operationId: POST_users_id_reset_password
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /reference-data/{type}:
+    get:
+      summary: 'Data referensi'
+      description: 'Peran: Semua sesuai hak. Kebutuhan: FR-ADM-02.'
+      operationId: GET_reference_data_type
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    post:
+      summary: 'Tambah data referensi'
+      description: 'Peran: Admin. Kebutuhan: FR-ADM-02.'
+      operationId: POST_reference_data_type
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReferenceDataUpsertRequest'
+      responses:
+        '201':
+          description: Berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /reference-data/{type}/{id}:
+    patch:
+      summary: 'Ubah atau nonaktifkan data referensi'
+      description: 'Peran: Admin. Kebutuhan: FR-ADM-02.'
+      operationId: PATCH_reference_data_type_id
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReferenceDataUpsertRequest'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /system-settings:
+    get:
+      summary: 'Daftar pengaturan sistem'
+      description: 'Peran: Admin. Kebutuhan: FR-ADM-02.'
+      operationId: GET_system_settings
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /system-settings/{key}:
+    patch:
+      summary: 'Ubah pengaturan sistem'
+      description: 'Peran: Admin. Kebutuhan: FR-ADM-02.'
+      operationId: PATCH_system_settings_key
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SystemSettingUpdateRequest'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /audit-logs:
+    get:
+      summary: 'Audit log'
+      description: 'Peran: Admin Pengawas lihat. Kebutuhan: FR-ADM-03.'
+      operationId: GET_audit_logs
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /notifications:
+    get:
+      summary: 'Pemberitahuan pengguna'
+      description: 'Peran: Semua. Kebutuhan: FR-UMUM-06.'
+      operationId: GET_notifications
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /notifications/{id}/read:
+    patch:
+      summary: 'Tandai pemberitahuan sudah dibaca'
+      description: 'Peran: Semua. Kebutuhan: FR-UMUM-06.'
+      operationId: PATCH_notifications_id_read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /attachments:
+    post:
+      summary: 'Unggah foto atau berkas'
+      description: 'Peran: Sesuai hak entitas. Kebutuhan: FR-SRV-02.'
+      operationId: POST_attachments
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FileUploadRequest'
+      responses:
+        '201':
+          description: Berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /attachments/{id}:
+    get:
+      summary: 'Unduh atau pratinjau berkas terproteksi RBAC'
+      description: 'Peran: Sesuai hak entitas. Kebutuhan: FR-SRV-02.'
+      operationId: GET_attachments_id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /backups:
+    post:
+      summary: 'Jalankan pencadangan'
+      description: 'Peran: Admin. Kebutuhan: FR-ADM-04.'
+      operationId: POST_backups
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackupCreateRequest'
+      responses:
+        '201':
+          description: Berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    get:
+      summary: 'Riwayat pencadangan'
+      description: 'Peran: Admin. Kebutuhan: FR-ADM-04.'
+      operationId: GET_backups
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /backups/{id}/restore:
+    post:
+      summary: 'Uji pemulihan cadangan pada lingkungan uji'
+      description: 'Peran: Admin. Kebutuhan: FR-ADM-04.'
+      operationId: POST_backups_id_restore
       parameters:
         - name: id
           in: path
@@ -2075,229 +2924,140 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
         '400':
-          description: Isian salah
+          $ref: '#/components/responses/BadRequest'
         '401':
-          description: Belum masuk
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Tidak berhak
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Tidak ditemukan
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Bentrok data atau jadwal
+          $ref: '#/components/responses/Conflict'
         '422':
-          description: Aturan bisnis dilanggar
-  /reference-data/{type}:
-    get:
-      summary: Data referensi
-      description: Peran Semua sesuai hak. Kebutuhan FR-ADM-02.
-      operationId: GET__reference_data__type
-      parameters:
-        - name: type
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Berhasil
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '400':
-          description: Isian salah
-        '401':
-          description: Belum masuk
-        '403':
-          description: Tidak berhak
-        '404':
-          description: Tidak ditemukan
-        '409':
-          description: Bentrok data atau jadwal
-        '422':
-          description: Aturan bisnis dilanggar
-    post:
-      summary: Tambah data referensi
-      description: Peran Admin. Kebutuhan FR-ADM-02.
-      operationId: POST__reference_data__type
-      parameters:
-        - name: type
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-      responses:
-        '200':
-          description: Berhasil
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '400':
-          description: Isian salah
-        '401':
-          description: Belum masuk
-        '403':
-          description: Tidak berhak
-        '404':
-          description: Tidak ditemukan
-        '409':
-          description: Bentrok data atau jadwal
-        '422':
-          description: Aturan bisnis dilanggar
-  /audit-logs:
-    get:
-      summary: Audit log
-      description: Peran Admin Pengawas lihat. Kebutuhan FR-ADM-03.
-      operationId: GET__audit_logs
-      responses:
-        '200':
-          description: Berhasil
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '400':
-          description: Isian salah
-        '401':
-          description: Belum masuk
-        '403':
-          description: Tidak berhak
-        '404':
-          description: Tidak ditemukan
-        '409':
-          description: Bentrok data atau jadwal
-        '422':
-          description: Aturan bisnis dilanggar
-  /notifications:
-    get:
-      summary: Pemberitahuan pengguna
-      description: Peran Semua. Kebutuhan FR-UMUM-06.
-      operationId: GET__notifications
-      responses:
-        '200':
-          description: Berhasil
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '400':
-          description: Isian salah
-        '401':
-          description: Belum masuk
-        '403':
-          description: Tidak berhak
-        '404':
-          description: Tidak ditemukan
-        '409':
-          description: Bentrok data atau jadwal
-        '422':
-          description: Aturan bisnis dilanggar
-  /attachments:
-    post:
-      summary: Unggah foto atau berkas
-      description: Peran Sesuai hak entitas. Kebutuhan FR-SRV-02.
-      operationId: POST__attachments
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-      responses:
-        '200':
-          description: Berhasil
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '400':
-          description: Isian salah
-        '401':
-          description: Belum masuk
-        '403':
-          description: Tidak berhak
-        '404':
-          description: Tidak ditemukan
-        '409':
-          description: Bentrok data atau jadwal
-        '422':
-          description: Aturan bisnis dilanggar
-  /backups:
-    post:
-      summary: Jalankan pencadangan
-      description: Peran Admin. Kebutuhan FR-ADM-04.
-      operationId: POST__backups
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-      responses:
-        '200':
-          description: Berhasil
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '400':
-          description: Isian salah
-        '401':
-          description: Belum masuk
-        '403':
-          description: Tidak berhak
-        '404':
-          description: Tidak ditemukan
-        '409':
-          description: Bentrok data atau jadwal
-        '422':
-          description: Aturan bisnis dilanggar
-    get:
-      summary: Riwayat pencadangan
-      description: Peran Admin. Kebutuhan FR-ADM-04.
-      operationId: GET__backups
-      responses:
-        '200':
-          description: Berhasil
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '400':
-          description: Isian salah
-        '401':
-          description: Belum masuk
-        '403':
-          description: Tidak berhak
-        '404':
-          description: Tidak ditemukan
-        '409':
-          description: Bentrok data atau jadwal
-        '422':
-          description: Aturan bisnis dilanggar
+          $ref: '#/components/responses/UnprocessableEntity'
 components:
   securitySchemes:
-    sessionAuth:
+    cookieAuth:
       type: apiKey
       in: cookie
-      name: session
+      name: next-auth.session-token
+      description: Sesi cookie HTTP-only terverifikasi di tabel user_sessions (NextAuth / server session).
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token sesi server untuk aplikasi Android pendamping Flutter atau adapter SCADA read-only.
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSizeParam:
+      name: pageSize
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    SearchParam:
+      name: search
+      in: query
+      required: false
+      schema:
+        type: string
+    SortParam:
+      name: sort
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Format kolom:asc atau kolom:desc
+    StatusParam:
+      name: status
+      in: query
+      required: false
+      schema:
+        type: string
+    DateFromParam:
+      name: dateFrom
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date
+    DateToParam:
+      name: dateTo
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date
+    ExportFormatParam:
+      name: format
+      in: query
+      required: true
+      schema:
+        type: string
+        enum: [xlsx, pdf]
+  responses:
+    BadRequest:
+      description: Isian tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Unauthorized:
+      description: Belum masuk atau sesi berakhir
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Forbidden:
+      description: Tidak memiliki hak akses
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Data tidak ditemukan
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Conflict:
+      description: Bentrok jadwal atau data ganda
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    UnprocessableEntity:
+      description: Aturan bisnis dilanggar
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
   schemas:
     ApiResponse:
       type: object
+      required: [data]
       properties:
         data:
           type: object
           additionalProperties: true
+    PaginatedResponse:
+      type: object
+      required: [data, page, pageSize, totalItems, totalPages]
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
         page:
           type: integer
         pageSize:
@@ -2308,6 +3068,7 @@ components:
           type: integer
     ApiError:
       type: object
+      required: [code, message]
       properties:
         code:
           type: string
@@ -2317,8 +3078,565 @@ components:
           type: array
           items:
             type: object
+            required: [field, message]
             properties:
               field:
                 type: string
               message:
                 type: string
+    FileUploadRequest:
+      type: object
+      required: [file]
+      properties:
+        file:
+          type: string
+          format: binary
+        entityType:
+          type: string
+          enum: [SURVEY, SCHEDULE, COMPLAINT, MANHOLE, ASSET, DISPOSAL]
+        entityId:
+          type: string
+          format: uuid
+        mode:
+          type: string
+          enum: [preview, commit]
+    ReasonRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 5
+        approvedBy:
+          type: string
+          format: uuid
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+          format: password
+        newPassword:
+          type: string
+          format: password
+          minLength: 8
+    CustomerCreateRequest:
+      type: object
+      required: [fullName, address, customerStatus]
+      properties:
+        fullName:
+          type: string
+        identityNumber:
+          type: string
+          nullable: true
+        phoneNumber:
+          type: string
+          nullable: true
+        address:
+          type: string
+        serviceAreaId:
+          type: string
+          format: uuid
+          nullable: true
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        customerStatus:
+          type: string
+          enum: [CALON, PELANGGAN, NONAKTIF]
+        serviceType:
+          type: string
+          nullable: true
+        septicTankInfo:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+    CustomerUpdateRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+        identityNumber:
+          type: string
+          nullable: true
+        phoneNumber:
+          type: string
+          nullable: true
+        address:
+          type: string
+        serviceAreaId:
+          type: string
+          format: uuid
+          nullable: true
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        serviceType:
+          type: string
+          nullable: true
+        septicTankInfo:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+    CustomerConvertRequest:
+      type: object
+      required: [surveyId]
+      properties:
+        surveyId:
+          type: string
+          format: uuid
+        serviceType:
+          type: string
+        notes:
+          type: string
+    ServiceRequestCreateRequest:
+      type: object
+      required: [customerId, serviceType]
+      properties:
+        customerId:
+          type: string
+          format: uuid
+        serviceType:
+          type: string
+          enum: [L2T2, L2T3]
+        channel:
+          type: string
+        description:
+          type: string
+    ServiceRequestVerifyRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [DISETUJUI, DITOLAK, PERLU_SURVEI]
+        notes:
+          type: string
+    DesludgingScheduleCreateRequest:
+      type: object
+      required: [serviceRequestId, scheduledStart, officerIds]
+      properties:
+        serviceRequestId:
+          type: string
+          format: uuid
+        vehicleFleetId:
+          type: string
+          format: uuid
+        scheduledStart:
+          type: string
+          format: date-time
+        scheduledEnd:
+          type: string
+          format: date-time
+        officerIds:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+    DesludgingScheduleStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [BERANGKAT, BERLANGSUNG, SELESAI_MENUNGGU_KONFIRMASI]
+        volumeLiter:
+          type: number
+        officerNotes:
+          type: string
+    DesludgingScheduleConfirmRequest:
+      type: object
+      required: [approved]
+      properties:
+        approved:
+          type: boolean
+        notes:
+          type: string
+    DesludgingScheduleRescheduleRequest:
+      type: object
+      required: [action, reason]
+      properties:
+        action:
+          type: string
+          enum: [JADWAL_ULANG, BATAL]
+        reason:
+          type: string
+        scheduledStart:
+          type: string
+          format: date-time
+        scheduledEnd:
+          type: string
+          format: date-time
+        vehicleFleetId:
+          type: string
+          format: uuid
+    ThirdPartyCompanyCreateRequest:
+      type: object
+      required: [companyCode, name]
+      properties:
+        companyCode:
+          type: string
+        name:
+          type: string
+        contactPerson:
+          type: string
+        phoneNumber:
+          type: string
+        address:
+          type: string
+    CompanyVehicleCreateRequest:
+      type: object
+      required: [plateNumber]
+      properties:
+        plateNumber:
+          type: string
+        vehicleType:
+          type: string
+        capacityLiter:
+          type: number
+    CompanyVehicleUpdateRequest:
+      type: object
+      properties:
+        plateNumber:
+          type: string
+        vehicleType:
+          type: string
+        capacityLiter:
+          type: number
+        isActive:
+          type: boolean
+    TariffConfigCreateRequest:
+      type: object
+      required: [code, name, serviceType, status]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        serviceType:
+          type: string
+          enum: [L2T2, L2T3, PIHAK_KETIGA]
+        calculationBasis:
+          type: string
+          nullable: true
+        baseAmount:
+          type: integer
+          format: int64
+          nullable: true
+        taxPercent:
+          type: number
+          nullable: true
+        effectiveFrom:
+          type: string
+          format: date
+          nullable: true
+        effectiveTo:
+          type: string
+          format: date
+          nullable: true
+        status:
+          type: string
+          enum: [MENUNGGU_VALIDASI, AKTIF, NONAKTIF]
+        sourceDocument:
+          type: string
+          nullable: true
+    TariffConfigUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        calculationBasis:
+          type: string
+          nullable: true
+        baseAmount:
+          type: integer
+          format: int64
+          nullable: true
+        taxPercent:
+          type: number
+          nullable: true
+        effectiveFrom:
+          type: string
+          format: date
+          nullable: true
+        effectiveTo:
+          type: string
+          format: date
+          nullable: true
+        status:
+          type: string
+          enum: [MENUNGGU_VALIDASI, AKTIF, NONAKTIF]
+        sourceDocument:
+          type: string
+          nullable: true
+    WasteDisposalCreateRequest:
+      type: object
+      required: [thirdPartyCompanyId]
+      properties:
+        thirdPartyCompanyId:
+          type: string
+          format: uuid
+        companyVehicleId:
+          type: string
+          format: uuid
+        wasteTypeId:
+          type: string
+          format: uuid
+        wasteOrigin:
+          type: string
+        volumeLiter:
+          type: number
+        disposedAt:
+          type: string
+          format: date-time
+        notes:
+          type: string
+    SurveyCreateRequest:
+      type: object
+      required: [status]
+      properties:
+        customerId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [DRAF, DIKIRIM]
+        houseCondition:
+          type: string
+        septicTankCondition:
+          type: string
+        septicTankCapacityLiter:
+          type: number
+        lastDesludgingDate:
+          type: string
+          format: date
+        willingToSubscribe:
+          type: boolean
+        latitude:
+          type: number
+        longitude:
+          type: number
+        conclusion:
+          type: string
+    SurveyReviewRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [DITERIMA, DITOLAK, SURVEI_ULANG]
+        reviewNotes:
+          type: string
+    ComplaintCreateRequest:
+      type: object
+      required: [channel, priority, title, description]
+      properties:
+        customerId:
+          type: string
+          format: uuid
+        complaintCategoryId:
+          type: string
+          format: uuid
+        channel:
+          type: string
+        priority:
+          type: string
+          enum: [RENDAH, SEDANG, TINGGI, DARURAT]
+        title:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+    ComplaintAssignRequest:
+      type: object
+      properties:
+        assignedTo:
+          type: string
+          format: uuid
+        assignedUnit:
+          type: string
+        priority:
+          type: string
+          enum: [RENDAH, SEDANG, TINGGI, DARURAT]
+    ComplaintActionCreateRequest:
+      type: object
+      required: [actionType, description]
+      properties:
+        actionType:
+          type: string
+          enum: [CATATAN, STATUS, PENUGASAN, KONFIRMASI]
+        description:
+          type: string
+        statusAfter:
+          type: string
+          enum: [TERBUKA, DITUGASKAN, DIPROSES, MENUNGGU_KONFIRMASI]
+    ComplaintCloseRequest:
+      type: object
+      required: [confirmationNotes]
+      properties:
+        confirmationNotes:
+          type: string
+    AssetMaintenanceLogCreateRequest:
+      type: object
+      required: [logType, description]
+      properties:
+        logType:
+          type: string
+          enum: [GANGGUAN, PEMELIHARAAN, PEMERIKSAAN]
+        occurredAt:
+          type: string
+          format: date-time
+        description:
+          type: string
+        actionTaken:
+          type: string
+        status:
+          type: string
+          enum: [TERBUKA, DIPROSES, SELESAI]
+    ScadaPointCreateRequest:
+      type: object
+      required: [pointCode, parameterName]
+      properties:
+        pointCode:
+          type: string
+        assetId:
+          type: string
+          format: uuid
+        parameterName:
+          type: string
+        unit:
+          type: string
+        minNormalValue:
+          type: number
+          nullable: true
+        maxNormalValue:
+          type: number
+          nullable: true
+        sourceReference:
+          type: string
+    OperationalNoteCreateRequest:
+      type: object
+      required: [noteDate, title, description]
+      properties:
+        noteDate:
+          type: string
+          format: date
+        assetId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+    ManholeUpdateRequest:
+      type: object
+      required: [conditionStatus, description]
+      properties:
+        conditionStatus:
+          type: string
+          enum: [BAIK, PERLU_PERBAIKAN, RUSAK, BELUM_DIPERIKSA]
+        updateStatus:
+          type: string
+          enum: [BELUM_DIPERBARUI, SUDAH_DIPERBARUI]
+        latitude:
+          type: number
+        longitude:
+          type: number
+        description:
+          type: string
+    UserCreateRequest:
+      type: object
+      required: [username, fullName, password, roleCode]
+      properties:
+        username:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+          nullable: true
+        password:
+          type: string
+          format: password
+          minLength: 8
+        roleCode:
+          type: string
+          enum: [ADMIN, OPERATOR, PETUGAS_L2T, SURVEYOR, CS, PENGAWAS, PIMPINAN]
+    UserUpdateRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+          nullable: true
+        roleCode:
+          type: string
+          enum: [ADMIN, OPERATOR, PETUGAS_L2T, SURVEYOR, CS, PENGAWAS, PIMPINAN]
+        isActive:
+          type: boolean
+    ResetPasswordRequest:
+      type: object
+      required: [newPassword]
+      properties:
+        newPassword:
+          type: string
+          format: password
+          minLength: 8
+    ReferenceDataUpsertRequest:
+      type: object
+      required: [code, name]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        isActive:
+          type: boolean
+        extra:
+          type: object
+          additionalProperties: true
+    SystemSettingUpdateRequest:
+      type: object
+      required: [settingValue]
+      properties:
+        settingValue:
+          type: string
+          nullable: true
+        description:
+          type: string
+    BackupCreateRequest:
+      type: object
+      required: [backupType]
+      properties:
+        backupType:
+          type: string
+          enum: [DATABASE, BERKAS, PENUH]
+        notes:
+          type: string

@@ -35,19 +35,21 @@ Masuk lingkup: enam area di atas ditambah dashboard, data induk, laporan dan eks
 Di luar lingkup: penggantian perangkat SCADA dan jaringan fisik, penggantian SIMAS dan WebGIS PTM sebagai sistem sumber, layanan publik tanpa akun, pembayaran daring pelanggan, native Windows, dan pengendalian peralatan proses.
 
 ## 5. Stack terkunci
-- Bahasa dan framework: TypeScript dan Next.js untuk PWA utama serta backend API.
+- Bahasa dan framework: TypeScript dan Next.js (App Router + Route Handlers `/api/*`, diinisialisasi di root repositori) untuk PWA utama serta backend API.
 - Tampilan: Tailwind CSS dan shadcn/ui, Bahasa Indonesia, responsif untuk komputer kantor dan telepon genggam.
+- Validasi & pengujian: Zod untuk validasi formulir/API dan Vitest untuk pengujian otomatis.
 - Basis data: Microsoft SQL Server di server yang disetujui perusahaan.
-- Akses data: Prisma ORM untuk tabel relasional dan migrasi. Query SQL khusus untuk kolom spasial geography atau geometry, dengan pertukaran data peta memakai GeoJSON atau WKT.
+- Akses data: Prisma ORM (`onDelete: NoAction, onUpdate: NoAction`) untuk tabel relasional dan migrasi. Query SQL khusus untuk kolom spasial geography atau geometry, dengan pertukaran data peta memakai GeoJSON (serta WKT on-demand).
 - Peta: MapLibre GL JS.
-- Excel: ExcelJS untuk impor dan ekspor.
-- Berkas: penyimpanan berkas di server perusahaan, metadata berkas di SQL Server.
-- Keamanan: HTTPS wajib, akun perorangan, hak akses berbasis peran diperiksa di server, audit log, pencadangan terjadwal.
+- Excel & PDF: ExcelJS untuk impor dan ekspor Excel; `pdfkit` untuk ekspor PDF laporan di backend; halaman cetak HTML `@media print` untuk kwitansi.
+- Offline PWA: IndexedDB (`idb`) untuk draf formulir dan antrean kirim beserta foto.
+- Berkas: penyimpanan berkas di server perusahaan, metadata berkas di SQL Server, diakses melalui API terproteksi RBAC.
+- Keamanan: HTTPS wajib, akun perorangan, `bcryptjs`, sesi server (`user_sessions`) dengan idle timeout dan lockout login gagal, RBAC diperiksa di server, audit log, pencadangan terjadwal.
 - Mobile: PWA adalah platform utama. Flutter hanya aplikasi Android pendamping petugas lapangan bila wawancara membuktikan kebutuhan offline yang kuat. Tidak ada native Windows dan tidak ada Rust pada lingkup ini.
 - SCADA: adapter atau impor read-only. Sistem tidak mengendalikan pompa atau peralatan proses.
 
 ## 6. Prioritas dan fase
-Fase 0 fondasi dan keamanan. Fase 1 data induk dan dashboard. Fase 2 L2T2 dan L2T3. Fase 3 limbah pihak ketiga dan kwitansi. Fase 4 survei dan keluhan. Fase 5 aset, SCADA, peta, dan manhole. Fase 6 laporan, impor, migrasi, UAT, pelatihan, dan serah terima. Rincian kode FR ada pada TASKS.md.
+Fase 0 fondasi dan keamanan. Fase 1 data induk pelanggan dan dashboard kerangka awal. Fase 2 L2T2 dan L2T3 (+ metrik dashboard). Fase 3 limbah pihak ketiga dan kwitansi (+ metrik dashboard). Fase 4A survei pelanggan baru. Fase 4B keluhan pelanggan (+ metrik dashboard). Fase 5A aset dan SCADA (+ metrik dashboard). Fase 5B peta pipa dan manhole. Fase 6 laporan, impor, migrasi, UAT, pelatihan, dan serah terima. Rincian kode FR ada pada `doc/TASKS.md`.
 
 ## 7. Ukuran berhasil
 - Seluruh FR prioritas Wajib lulus UAT.

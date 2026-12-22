@@ -13,13 +13,29 @@ CREATE TABLE dbo.users (
     password_hash nvarchar(255) NOT NULL,
     role_code nvarchar(255) NOT NULL,
     is_active bit NOT NULL CONSTRAINT DF_users_is_active DEFAULT 1,
+    failed_login_attempts int NOT NULL CONSTRAINT DF_users_failed_login_attempts DEFAULT 0,
+    locked_until datetime2 NULL,
     last_login_at datetime2 NULL,
     created_at datetime2 NOT NULL CONSTRAINT DF_users_created_at DEFAULT SYSUTCDATETIME(),
     updated_at datetime2 NOT NULL CONSTRAINT DF_users_updated_at DEFAULT SYSUTCDATETIME(),
     created_by uniqueidentifier NULL,
     updated_by uniqueidentifier NULL,
-    CONSTRAINT UQ_users_username UNIQUE (username),
-    CONSTRAINT UQ_users_email UNIQUE (email)
+    CONSTRAINT UQ_users_username UNIQUE (username)
+);
+GO
+
+-- Sesi aktif pengguna di server untuk idle timeout dan pencabutan akses instan
+CREATE TABLE dbo.user_sessions (
+    id uniqueidentifier NOT NULL CONSTRAINT PK_user_sessions PRIMARY KEY DEFAULT NEWID(),
+    user_id uniqueidentifier NOT NULL,
+    token_hash nvarchar(255) NOT NULL,
+    expires_at datetime2 NOT NULL,
+    last_activity_at datetime2 NOT NULL CONSTRAINT DF_user_sessions_last_activity_at DEFAULT SYSUTCDATETIME(),
+    revoked_at datetime2 NULL,
+    ip_address nvarchar(255) NULL,
+    user_agent nvarchar(255) NULL,
+    created_at datetime2 NOT NULL CONSTRAINT DF_user_sessions_created_at DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT UQ_user_sessions_token_hash UNIQUE (token_hash)
 );
 GO
 
@@ -119,8 +135,8 @@ CREATE TABLE dbo.customers (
     phone_number nvarchar(255) NULL,
     address nvarchar(max) NOT NULL,
     service_area_id uniqueidentifier NULL,
-    latitude decimal(18,4) NULL,
-    longitude decimal(18,4) NULL,
+    latitude decimal(10,7) NULL,
+    longitude decimal(10,7) NULL,
     location geography NULL,
     customer_status nvarchar(255) NOT NULL,
     service_type nvarchar(255) NULL,
@@ -148,8 +164,8 @@ CREATE TABLE dbo.customer_surveys (
     septic_tank_capacity_liter decimal(18,4) NULL,
     last_desludging_date date NULL,
     willing_to_subscribe bit NULL,
-    latitude decimal(18,4) NULL,
-    longitude decimal(18,4) NULL,
+    latitude decimal(10,7) NULL,
+    longitude decimal(10,7) NULL,
     conclusion nvarchar(max) NULL,
     reviewer_id uniqueidentifier NULL,
     reviewed_at datetime2 NULL,
@@ -287,8 +303,7 @@ CREATE TABLE dbo.receipts (
     reprint_count int NOT NULL CONSTRAINT DF_receipts_reprint_count DEFAULT 0,
     created_at datetime2 NOT NULL CONSTRAINT DF_receipts_created_at DEFAULT SYSUTCDATETIME(),
     updated_at datetime2 NOT NULL CONSTRAINT DF_receipts_updated_at DEFAULT SYSUTCDATETIME(),
-    CONSTRAINT UQ_receipts_receipt_number UNIQUE (receipt_number),
-    CONSTRAINT UQ_receipts_waste_disposal_id UNIQUE (waste_disposal_id)
+    CONSTRAINT UQ_receipts_receipt_number UNIQUE (receipt_number)
 );
 GO
 
@@ -300,7 +315,7 @@ CREATE TABLE dbo.complaints (
     complaint_category_id uniqueidentifier NULL,
     channel nvarchar(255) NOT NULL,
     priority nvarchar(255) NOT NULL,
-    title nvarchar(max) NOT NULL,
+    title nvarchar(255) NOT NULL,
     description nvarchar(max) NOT NULL,
     status nvarchar(255) NOT NULL,
     assigned_to uniqueidentifier NULL,
@@ -401,7 +416,7 @@ CREATE TABLE dbo.operational_notes (
     id uniqueidentifier NOT NULL CONSTRAINT PK_operational_notes PRIMARY KEY DEFAULT NEWID(),
     note_date date NOT NULL CONSTRAINT DF_operational_notes_note_date DEFAULT SYSUTCDATETIME(),
     asset_id uniqueidentifier NULL,
-    title nvarchar(max) NOT NULL,
+    title nvarchar(255) NOT NULL,
     description nvarchar(max) NOT NULL,
     created_by uniqueidentifier NULL,
     created_at datetime2 NOT NULL CONSTRAINT DF_operational_notes_created_at DEFAULT SYSUTCDATETIME(),
@@ -418,7 +433,6 @@ CREATE TABLE dbo.pipe_segments (
     diameter_mm decimal(18,4) NULL,
     length_meter decimal(18,4) NULL,
     condition_status nvarchar(255) NULL,
-    geometry_wkt nvarchar(max) NULL,
     geometry_geojson nvarchar(max) NULL,
     geometry geography NULL,
     source_system nvarchar(255) NOT NULL,
@@ -436,8 +450,8 @@ CREATE TABLE dbo.manholes (
     manhole_code nvarchar(255) NOT NULL,
     service_area_id uniqueidentifier NULL,
     pipe_segment_id uniqueidentifier NULL,
-    latitude decimal(18,4) NULL,
-    longitude decimal(18,4) NULL,
+    latitude decimal(10,7) NULL,
+    longitude decimal(10,7) NULL,
     location geography NULL,
     condition_status nvarchar(255) NOT NULL,
     update_status nvarchar(255) NOT NULL,
@@ -484,7 +498,7 @@ GO
 CREATE TABLE dbo.notifications (
     id uniqueidentifier NOT NULL CONSTRAINT PK_notifications PRIMARY KEY DEFAULT NEWID(),
     user_id uniqueidentifier NOT NULL,
-    title nvarchar(max) NOT NULL,
+    title nvarchar(255) NOT NULL,
     message nvarchar(max) NOT NULL,
     entity_type nvarchar(255) NULL,
     entity_id uniqueidentifier NULL,
@@ -552,6 +566,7 @@ GO
 
 ALTER TABLE dbo.users ADD CONSTRAINT FK_users_created_by FOREIGN KEY (created_by) REFERENCES dbo.users(id);
 ALTER TABLE dbo.users ADD CONSTRAINT FK_users_updated_by FOREIGN KEY (updated_by) REFERENCES dbo.users(id);
+ALTER TABLE dbo.user_sessions ADD CONSTRAINT FK_user_sessions_user_id FOREIGN KEY (user_id) REFERENCES dbo.users(id);
 ALTER TABLE dbo.tariff_configs ADD CONSTRAINT FK_tariff_configs_created_by FOREIGN KEY (created_by) REFERENCES dbo.users(id);
 ALTER TABLE dbo.system_settings ADD CONSTRAINT FK_system_settings_updated_by FOREIGN KEY (updated_by) REFERENCES dbo.users(id);
 ALTER TABLE dbo.customers ADD CONSTRAINT FK_customers_service_area_id FOREIGN KEY (service_area_id) REFERENCES dbo.service_areas(id);
@@ -606,8 +621,12 @@ ALTER TABLE dbo.import_errors ADD CONSTRAINT FK_import_errors_import_batch_id FO
 ALTER TABLE dbo.backup_logs ADD CONSTRAINT FK_backup_logs_created_by FOREIGN KEY (created_by) REFERENCES dbo.users(id);
 GO
 
+CREATE UNIQUE INDEX UQ_users_email_not_null ON dbo.users(email) WHERE email IS NOT NULL;
 CREATE INDEX IX_users_role_code ON dbo.users(role_code);
 CREATE INDEX IX_users_created_at ON dbo.users(created_at);
+CREATE INDEX IX_user_sessions_user_id ON dbo.user_sessions(user_id);
+CREATE INDEX IX_user_sessions_expires_at ON dbo.user_sessions(expires_at);
+CREATE INDEX IX_user_sessions_revoked_at ON dbo.user_sessions(revoked_at);
 CREATE INDEX IX_service_areas_created_at ON dbo.service_areas(created_at);
 CREATE INDEX IX_vehicle_fleets_status ON dbo.vehicle_fleets(status);
 CREATE INDEX IX_vehicle_fleets_created_at ON dbo.vehicle_fleets(created_at);
@@ -648,6 +667,7 @@ CREATE INDEX IX_waste_disposals_payment_status ON dbo.waste_disposals(payment_st
 CREATE INDEX IX_waste_disposals_status ON dbo.waste_disposals(status);
 CREATE INDEX IX_waste_disposals_disposed_at ON dbo.waste_disposals(disposed_at);
 CREATE INDEX IX_waste_disposals_created_at ON dbo.waste_disposals(created_at);
+CREATE UNIQUE INDEX UQ_receipts_active_waste_disposal ON dbo.receipts(waste_disposal_id) WHERE status = N'AKTIF';
 CREATE INDEX IX_receipts_waste_disposal_id ON dbo.receipts(waste_disposal_id);
 CREATE INDEX IX_receipts_status ON dbo.receipts(status);
 CREATE INDEX IX_receipts_created_at ON dbo.receipts(created_at);
@@ -666,6 +686,7 @@ CREATE INDEX IX_asset_maintenance_logs_status ON dbo.asset_maintenance_logs(stat
 CREATE INDEX IX_asset_maintenance_logs_created_at ON dbo.asset_maintenance_logs(created_at);
 CREATE INDEX IX_scada_points_asset_id ON dbo.scada_points(asset_id);
 CREATE INDEX IX_scada_points_created_at ON dbo.scada_points(created_at);
+CREATE INDEX IX_scada_readings_point_reading_at ON dbo.scada_readings(scada_point_id, reading_at);
 CREATE INDEX IX_scada_readings_scada_point_id ON dbo.scada_readings(scada_point_id);
 CREATE INDEX IX_scada_readings_reading_at ON dbo.scada_readings(reading_at);
 CREATE INDEX IX_scada_readings_quality_flag ON dbo.scada_readings(quality_flag);

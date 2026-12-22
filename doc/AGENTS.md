@@ -3,44 +3,85 @@
 Dokumen ini wajib dibaca sebelum agent AI mengubah kode, skema, atau dokumen proyek ini.
 
 ## Sumber kebenaran
-Urutan sumber kebenaran: hasil validasi wawancara yang sudah disetujui, SRS v0.2, PRD.md, DATABASE.md, API.md, DESIGN.md, lalu TASKS.md. Bila ada pertentangan, agent berhenti dan melaporkan pertentangannya, bukan memilih sendiri.
+Urutan sumber kebenaran:
+1. Hasil validasi wawancara yang sudah disetujui (`doc/VALIDASI-WAWANCARA.md`)
+2. `doc/SRS-Sistem-Informasi-IPAL-v0.2.md` (dan `.docx`/`.pdf` setaranya)
+3. `doc/PRD.md`
+4. `doc/DATABASE.md`, `prisma/schema.prisma`, `database/schema.sql`
+5. `doc/API.md`, `openapi.yaml`
+6. `doc/DESIGN.md`
+7. `doc/TASKS.md` dan `doc/TEST-PLAN-UAT.md`
 
-## Stack terkunci
-- Bahasa dan framework: TypeScript dan Next.js untuk PWA utama serta backend API.
-- Tampilan: Tailwind CSS dan shadcn/ui, Bahasa Indonesia, responsif untuk komputer kantor dan telepon genggam.
-- Basis data: Microsoft SQL Server di server yang disetujui perusahaan.
-- Akses data: Prisma ORM untuk tabel relasional dan migrasi. Query SQL khusus untuk kolom spasial geography atau geometry, dengan pertukaran data peta memakai GeoJSON atau WKT.
-- Peta: MapLibre GL JS.
-- Excel: ExcelJS untuk impor dan ekspor.
-- Berkas: penyimpanan berkas di server perusahaan, metadata berkas di SQL Server.
-- Keamanan: HTTPS wajib, akun perorangan, hak akses berbasis peran diperiksa di server, audit log, pencadangan terjadwal.
-- Mobile: PWA adalah platform utama. Flutter hanya aplikasi Android pendamping petugas lapangan bila wawancara membuktikan kebutuhan offline yang kuat. Tidak ada native Windows dan tidak ada Rust pada lingkup ini.
-- SCADA: adapter atau impor read-only. Sistem tidak mengendalikan pompa atau peralatan proses.
+Bila ada pertentangan antar dokumen, agent berhenti dan melaporkan pertentangannya, bukan memilih sendiri.
 
-Agent tidak mengganti stack, tidak menambah Rust, tidak membuat native Windows, dan tidak memindahkan basis data ke layanan cloud tanpa persetujuan tertulis pembimbing.
+## Stack & konvensi implementasi terkunci
+- **Bahasa dan framework:** TypeScript dan Next.js (**App Router** + **Route Handlers** pada `src/app/api/**/route.ts`) untuk PWA utama serta backend API. Tidak memakai Pages Router.
+- **Lokasi proyek:** Proyek Next.js diinisialisasi **langsung di root repositori** sejajar dengan `prisma/`, `database/`, `doc/`, `openapi.yaml`, dan `seed-data-contoh.json`.
+- **Struktur direktori standar:**
+  - `src/app/` — halaman PWA (App Router) dan Route Handlers (`src/app/api/.../route.ts`)
+  - `src/components/` — komponen UI (`ui/` untuk shadcn/ui, komponen fitur per modul)
+  - `src/lib/` — utilitas terpusat (`prisma.ts`, `auth.ts`, `rbac.ts`, `pii.ts`, `audit.ts`, `api-response.ts`, `offline-queue.ts`)
+  - `src/services/` — logika bisnis per modul yang dipanggil Route Handlers
+  - `prisma/seed.ts` — skrip seed dari `seed-data-contoh.json`
+  - `tests/` — pengujian otomatis Vitest
+- **Tampilan:** Tailwind CSS dan shadcn/ui, Bahasa Indonesia, responsif untuk komputer kantor dan telepon genggam.
+- **Validasi:** Zod untuk seluruh payload API dan formulir, menghasilkan respons galat terstandar (`code`, `message`, `details[{field, message}]`).
+- **Basis data:** Microsoft SQL Server di server yang disetujui perusahaan.
+- **Akses data:** Prisma ORM untuk tabel relasional dan migrasi (`onDelete: NoAction, onUpdate: NoAction` pada seluruh relasi SQL Server). Query SQL khusus (`$queryRaw` / `$executeRaw`) untuk kolom spasial `geography` dengan pertukaran data peta memakai GeoJSON (serta WKT *on-demand* via `.STAsText()`).
+- **Autentikasi & sesi:** Sesi server pada tabel `user_sessions` (HTTP-only cookie untuk PWA dan Bearer token untuk aplikasi pendamping/adapter), hashing kata sandi dengan **`bcryptjs`**, pembatasan percobaan login gagal (`failed_login_attempts`, `locked_until`), dan *idle timeout*.
+- **Peta:** MapLibre GL JS.
+- **Excel & PDF:** **ExcelJS** untuk impor/ekspor Excel; **`pdfkit`** untuk pembuatan PDF laporan di backend (`GET /api/reports/{reportType}/export?format=pdf`); halaman cetak HTML **`@media print`** untuk kwitansi (`GET /api/receipts/{id}/print`). Tidak memakai Puppeteer/headless Chrome.
+- **Offline PWA:** **IndexedDB** (via `idb`) untuk draf formulir lapangan dan antrean kirim beserta foto (jangan memakai `localStorage` untuk foto/lampiran).
+- **Berkas:** Penyimpanan berkas di server perusahaan (`FILE_STORAGE_PATH`), metadata di SQL Server (`attachments`), dan akses berkas **wajib** melalui `GET /api/attachments/{id}` dengan pemeriksaan RBAC (bukan direktori statis publik).
+- **Pengujian:** **Vitest** untuk unit/integrasi API & aturan bisnis (Playwright opsional untuk E2E).
+- **Mobile:** PWA adalah platform utama. Flutter hanya aplikasi Android pendamping petugas lapangan bila wawancara membuktikan kebutuhan offline yang kuat. Tidak ada native Windows dan tidak ada Rust pada lingkup ini.
+- **SCADA:** Adapter atau impor read-only. Sistem tidak mengendalikan pompa atau peralatan proses.
+
+Agent tidak mengganti stack, tidak menambah Rust, tidak membuat native Windows, tidak menambah Puppeteer, dan tidak memindahkan basis data ke layanan cloud tanpa persetujuan tertulis pembimbing.
 
 ## Aturan data dan keamanan
-- Jangan mengarang tarif, pajak, periode L2T2 atau L2T3, batas waktu keluhan, nama pejabat, jumlah pengguna, atau parameter SCADA. Nilai tersebut berasal dari konfigurasi dan dokumen resmi setelah validasi.
-- Jangan memakai data pribadi pelanggan asli pada seed, pengujian, tangkapan layar, log, atau repositori. Gunakan DATA CONTOH fiktif.
-- Nomor identitas, nomor telepon, dan alamat rinci hanya tampil bagi peran berhak, tersamar bagi peran lain, dan akses serta ekspornya tercatat pada audit log.
-- Kata sandi disimpan tersandi dengan algoritma hashing kata sandi yang diakui. Rahasia hanya dari variabel lingkungan, tidak pernah ditulis di kode atau dokumen.
-- Hak akses diperiksa di server pada setiap endpoint. Menyembunyikan tombol di tampilan tidak cukup.
-- Data operasional tidak dihapus permanen. Gunakan penonaktifan atau pembatalan beralasan, tercatat pada audit log.
-- Nilai uang disimpan sebagai bilangan bulat rupiah atau desimal tetap, tidak memakai bilangan pecahan mengambang untuk perhitungan uang.
+- Jangan mengarang tarif, pajak, periode L2T2 atau L2T3, batas waktu keluhan, nama pejabat, jumlah pengguna, atau parameter SCADA. Nilai tersebut berasal dari konfigurasi (`tariff_configs`, `system_settings`, `complaint_categories`, `scada_points`) dan dokumen resmi setelah validasi.
+- Jangan memakai data pribadi pelanggan asli pada seed, pengujian, tangkapan layar, log, atau repositori. Gunakan DATA CONTOH fiktif dari `seed-data-contoh.json`.
+- Nomor identitas, nomor telepon, dan alamat rinci hanya tampil bagi peran berhak, tersamar bagi peran lain pada daftar, rincian, peta, API, dan ekspor, serta akses ekspornya tercatat pada `audit_logs`.
+- Kata sandi disimpan tersandi dengan `bcryptjs`. Rahasia hanya dari variabel lingkungan, tidak pernah ditulis di kode atau dokumen.
+- Hak akses diperiksa di server pada setiap Route Handler. Menyembunyikan tombol di tampilan tidak cukup. Perubahan peran atau penonaktifan akun wajib mencabut sesi aktif di `user_sessions`.
+- Data operasional tidak dihapus permanen. Gunakan penonaktifan atau pembatalan beralasan, tercatat pada `audit_logs` di dalam transaksi Prisma (`prisma.$transaction`).
+- Nilai uang disimpan sebagai `BigInt` rupiah atau `Decimal` tetap, tidak memakai `float`/`number` pecahan mengambang untuk perhitungan uang.
 - Adapter SCADA bersifat read-only. Agent tidak membuat fungsi pengendalian pompa, katup, atau peralatan proses.
 - Aplikasi PWA dan aplikasi Android pendamping tidak terhubung langsung ke SQL Server. Semua akses melalui backend API.
 
 ## Aturan pengerjaan
-- Kerjakan satu fase TASKS.md dalam satu sesi. Sebutkan kode FR yang dikerjakan pada laporan hasil.
-- Sebelum coding, periksa skema Prisma, DATABASE.md, dan kontrak API yang terkait. Ubah ketiganya bersama bila ada perubahan kontrak.
+- Kerjakan satu fase (atau sub-fase `0A`/`0B`/`4A`/`4B`/`5A`/`5B`) `doc/TASKS.md` dalam satu sesi. Sebutkan kode FR yang dikerjakan pada laporan hasil.
+- Patuhi daftar endpoint API eksak, enum status, dan guardrails (`BigInt` serializer, `select` tanpa `passwordHash`, `$executeRaw` untuk `geography`, transaksi `prisma.$transaction`) yang tertulis pada fase terkait di `doc/TASKS.md`.
+- Sebelum coding, periksa `prisma/schema.prisma`, `doc/DATABASE.md`, `doc/API.md`, dan `openapi.yaml` yang terkait. Ubah semuanya bersama bila ada perubahan kontrak.
 - Migrasi basis data harus dapat dijalankan ulang pada lingkungan uji dan tidak menghapus data tanpa persetujuan.
-- Setiap modul selesai bila fungsi, validasi formulir, hak akses, audit log, keadaan kosong, keadaan galat, dan test case terkait selesai.
-- Tampilan Bahasa Indonesia, istilah mengikuti istilah kerja petugas IPAL, responsif, dan dapat dipakai dari telepon genggam.
-- Laporan dan kwitansi mengikuti format resmi setelah diterima. Sebelum itu, tandai templat sebagai contoh menunggu validasi.
-- Agent tidak menjalankan git add, git commit, atau git push kecuali diminta eksplisit oleh pemilik repositori.
+- Sebelum menyatakan satu fase selesai, agent **wajib menjalankan dan meluluskan**:
+  1. Pemeriksaan tipe (`npm run typecheck` / `tsc --noEmit`)
+  2. Linting (`npm run lint`)
+  3. Pengujian otomatis (`npm run test`) untuk FR/NFR/BR fase terkait
+  4. Build produksi (`npm run build`)
+- Setelah verifikasi lulus, agent memperbarui tanda centang `[x]` pada `doc/TASKS.md` dan status hasil uji pada `doc/TEST-PLAN-UAT.md` untuk item yang benar-benar sudah diuji.
+- Tampilan Bahasa Indonesia, istilah mengikuti istilah kerja petugas IPAL, responsif, mengikuti *design tokens* & warna status pada `doc/DESIGN.md`, dan dapat dipakai dari telepon genggam.
+- Laporan dan kwitansi mengikuti format resmi setelah diterima. Sebelum itu, tandai templat sebagai `CONTOH - MENUNGGU VALIDASI`.
+- Agent tidak menjalankan `git add`, `git commit`, atau `git push` kecuali diminta eksplisit oleh pemilik repositori.
 
-## Gerbang berhenti
-Agent wajib berhenti dan meminta keputusan manusia bila menemukan hal berikut: tarif atau pajak belum resmi, format kwitansi belum diterima, akses SIMAS atau SCADA atau WebGIS PTM atau mWater belum jelas, data pribadi asli diminta masuk lingkungan uji, tempat pemasangan belum disetujui, atau kebutuhan baru di luar enam area layanan.
+## Gerbang berhenti (klarifikasi batas)
+Bedakan dua situasi berikut:
+- **Lanjut bangun kerangka (jangan berhenti):** Selama wawancara belum selesai, agent **tetap membangun** UI, API, validasi, RBAC, audit log, dan pengujian memakai konfigurasi berstatus `MENUNGGU_VALIDASI` (nilai tarif/SLA/periode/parameter SCADA kosong/placeholder), mode impor `"file"`, dan penanda templat `CONTOH - MENUNGGU VALIDASI`.
+- **Wajib berhenti dan minta keputusan manusia bila:**
+  1. Diminta mengunci nilai final/produksi untuk tarif, pajak, periode L2T2/L2T3, SLA, atau parameter SCADA tanpa dokumen resmi.
+  2. Diminta merilis kwitansi/laporan resmi tanpa format resmi perusahaan.
+  3. Diminta membuat koneksi langsung ke sistem produksi SIMAS, SCADA, WebGIS PTM, atau mWater tanpa izin dan spesifikasi akses resmi.
+  4. Data pribadi pelanggan asli diminta masuk repositori atau lingkungan uji tanpa izin tertulis pembimbing.
+  5. Tempat pemasangan produksi belum disetujui atau muncul kebutuhan baru di luar enam area layanan.
 
 ## Laporan hasil setiap fase
-Laporan berisi kode FR selesai, berkas yang diubah, migrasi yang dibuat, pengujian yang dijalankan dan hasilnya, asumsi yang masih terbuka, serta langkah berikutnya. Jangan menyatakan selesai bila pengujian belum dijalankan.
+Laporan wajib berisi:
+1. Kode FR yang diselesaikan.
+2. Daftar berkas yang dibuat/diubah.
+3. Migrasi atau perubahan skema yang dibuat.
+4. Hasil perintah verifikasi (`typecheck`, `lint`, `test`, `build`) dan test case `TEST-PLAN-UAT.md` yang dijalankan apa adanya.
+5. Asumsi yang masih terbuka (`MENUNGGU_VALIDASI`).
+6. Langkah berikutnya untuk fase selanjutnya.
+
+Jangan menyatakan selesai bila pengujian dan build belum dijalankan.

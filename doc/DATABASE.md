@@ -6,7 +6,7 @@ Basis data Microsoft SQL Server. Prisma ORM menangani tabel relasional. Kolom sp
 - Kunci utama UUID, pada SQL Server bertipe uniqueidentifier.
 - Nama tabel dan kolom snake_case. Nama model Prisma PascalCase dengan @@map ke nama tabel.
 - Waktu disimpan sebagai datetime2 dan ditampilkan dalam zona waktu Indonesia bagian barat.
-- Uang rupiah disimpan bigint atau decimal tetap. Volume dan koordinat memakai decimal.
+- Uang rupiah disimpan bigint atau decimal tetap. Volume memakai decimal(18,4) dan koordinat latitude/longitude memakai decimal(10,7) untuk akurasi tingkat sub-meter.
 - Soft delete memakai is_active atau status BATAL beserta alasan. Tidak ada hapus permanen data operasional.
 - created_at, updated_at, created_by, dan updated_by dicatat pada tabel operasional utama.
 - Audit log pada tabel audit_logs tidak dapat diubah atau dihapus pengguna biasa.
@@ -16,6 +16,7 @@ Basis data Microsoft SQL Server. Prisma ORM menangani tabel relasional. Kolom sp
 ## ERD tekstual
 ```mermaid
 erDiagram
+    users ||--o{ user_sessions : sesi
     users ||--o{ customers : membuat
     service_areas ||--o{ customers : wilayah
     customers ||--o{ customer_surveys : disurvei
@@ -45,7 +46,7 @@ erDiagram
     import_batches ||--o{ import_errors : kesalahan
 ```
 
-## Tabel (32 tabel)
+## Tabel (33 tabel)
 
 
 ### users
@@ -56,15 +57,32 @@ Akun pengguna perorangan dan peran. [ASUMSI RANCANGAN]
 | id | uuid | PK |
 | username | string | unik |
 | full_name | string |  |
-| email | string? | unik bila ada |
+| email | string? | unik bila diisi (filtered unique index WHERE email IS NOT NULL) |
 | password_hash | string | tersandi, tidak pernah dikirim ke klien |
 | role_code | string | ADMIN/OPERATOR/PETUGAS_L2T/SURVEYOR/CS/PENGAWAS/PIMPINAN |
 | is_active | bool | default true |
+| failed_login_attempts | int | default 0, untuk pembatasan percobaan masuk gagal (NFR-01) |
+| locked_until | datetime? | batas waktu kunci sementara bila gagal masuk berulang |
 | last_login_at | datetime? |  |
 | created_at | datetime |  |
 | updated_at | datetime |  |
 | created_by | uuid? | FK users |
 | updated_by | uuid? | FK users |
+
+### user_sessions
+Sesi aktif pengguna di sisi server untuk idle timeout dan pencabutan akses instan saat akun dinonaktifkan atau peran diubah (NFR-01, FR-ADM-01). [ASUMSI RANCANGAN]
+
+| Kolom | Tipe logis | Keterangan |
+|---|---|---|
+| id | uuid | PK |
+| user_id | uuid | FK users |
+| token_hash | string | unik, hash token sesi |
+| expires_at | datetime | batas kedaluwarsa sesi |
+| last_activity_at | datetime | waktu aktivitas terakhir untuk idle timeout |
+| revoked_at | datetime? | diisi saat keluar, dinonaktifkan, atau peran berubah |
+| ip_address | string? |  |
+| user_agent | string? |  |
+| created_at | datetime |  |
 
 ### service_areas
 Wilayah layanan referensi. [ASUMSI RANCANGAN]
@@ -165,8 +183,8 @@ Data induk pelanggan dan calon pelanggan. [ASUMSI RANCANGAN]
 | phone_number | string? | data pribadi terbatas |
 | address | string | alamat rinci terbatas |
 | service_area_id | uuid? | FK service_areas |
-| latitude | decimal? |  |
-| longitude | decimal? |  |
+| latitude | decimal(10,7)? | akurasi sub-meter |
+| longitude | decimal(10,7)? | akurasi sub-meter |
 | location | geography? | spasial SQL Server, query khusus |
 | customer_status | string | CALON/PELANGGAN/NONAKTIF |
 | service_type | string? | menunggu validasi |
@@ -194,8 +212,8 @@ Hasil survei calon pelanggan dan tangki septik. [ASUMSI RANCANGAN]
 | septic_tank_capacity_liter | decimal? |  |
 | last_desludging_date | date? |  |
 | willing_to_subscribe | bool? |  |
-| latitude | decimal? |  |
-| longitude | decimal? |  |
+| latitude | decimal(10,7)? | akurasi sub-meter |
+| longitude | decimal(10,7)? | akurasi sub-meter |
 | conclusion | string? |  |
 | reviewer_id | uuid? | FK users |
 | reviewed_at | datetime? |  |
@@ -325,7 +343,7 @@ Kwitansi pembuangan limbah. [ASUMSI RANCANGAN]
 |---|---|---|
 | id | uuid | PK |
 | receipt_number | string | unik berurutan |
-| waste_disposal_id | uuid | FK waste_disposals, unik untuk kwitansi aktif |
+| waste_disposal_id | uuid | FK waste_disposals, unik untuk kwitansi AKTIF (filtered unique index WHERE status = 'AKTIF') |
 | issued_by | uuid? | FK users |
 | issued_at | datetime |  |
 | total_amount | bigint? | snapshot |
@@ -469,9 +487,8 @@ Segmen jaringan pipa dari WebGIS PTM. [ASUMSI RANCANGAN]
 | diameter_mm | decimal? |  |
 | length_meter | decimal? |  |
 | condition_status | string? |  |
-| geometry_wkt | text? | WKT garis pipa |
-| geometry_geojson | text? | GeoJSON garis pipa |
-| geometry | geography? | spasial SQL Server, query khusus |
+| geometry_geojson | text? | GeoJSON garis pipa untuk pertukaran API/MapLibre (disinkronkan dengan kolom geometry) |
+| geometry | geography? | spasial SQL Server (sumber kebenaran spasial; WKT dihasilkan on-demand via .STAsText()) |
 | source_system | string | WEBGIS_PTM/IMPOR |
 | source_reference | string? | id WebGIS |
 | last_synced_at | datetime? |  |
@@ -487,8 +504,8 @@ Data manhole jaringan air limbah. [ASUMSI RANCANGAN]
 | manhole_code | string | unik |
 | service_area_id | uuid? | FK service_areas |
 | pipe_segment_id | uuid? | FK pipe_segments |
-| latitude | decimal? |  |
-| longitude | decimal? |  |
+| latitude | decimal(10,7)? | akurasi sub-meter |
+| longitude | decimal(10,7)? | akurasi sub-meter |
 | location | geography? | spasial SQL Server, query khusus |
 | condition_status | string | BAIK/PERLU_PERBAIKAN/RUSAK/BELUM_DIPERIKSA |
 | update_status | string | BELUM_DIPERBARUI/SUDAH_DIPERBARUI |
@@ -606,16 +623,17 @@ Catatan pencadangan dan pemulihan. [ASUMSI RANCANGAN]
 | created_by | uuid? | FK users |
 
 ## Relasi dan kunci asing
-Kunci asing mengikuti keterangan FK pada tiap kolom. Penghapusan baris induk yang sudah dirujuk ditolak atau dibatasi, bukan cascade delete, agar riwayat operasional tidak hilang. Pengecualian hanya data turunan murni seperti schedule_officers dan import_errors yang boleh cascade mengikuti induknya setelah disepakati pada implementasi.
+Kunci asing mengikuti keterangan FK pada tiap kolom. Seluruh relasi pada SQL Server dan Prisma memakai `ON DELETE NO ACTION` dan `ON UPDATE NO ACTION` untuk mencegah konflik *multiple cascade paths* SQL Server sekaligus menjaga agar riwayat operasional tidak terhapus otomatis.
 
 ## Indeks yang wajib dibuat
-- users.username unik, users.role_code dan is_active.
+- users.username unik, users.email unik tersaring (WHERE email IS NOT NULL), users.role_code dan is_active.
+- user_sessions.token_hash unik, user_sessions.user_id, expires_at, revoked_at.
 - customers.customer_code unik, customers.customer_status, service_area_id, phone_number, dan pencarian nama.
 - customer_surveys.status, survey_date, customer_id, surveyor_id.
 - service_requests.request_code unik, customer_id, status, verification_status, requested_at.
 - desludging_schedules.schedule_code unik, service_request_id, vehicle_fleet_id, scheduled_start, status.
 - waste_disposals.transaction_code unik, third_party_company_id, disposed_at, payment_status, status.
-- receipts.receipt_number unik, waste_disposal_id, status.
+- receipts.receipt_number unik, receipts.waste_disposal_id unik tersaring (WHERE status = 'AKTIF'), status.
 - complaints.ticket_code unik, customer_id, status, priority, assigned_to, due_at.
 - assets.asset_code unik, status, source_reference.
 - scada_readings.scada_point_id dan reading_at gabungan, quality_flag.
