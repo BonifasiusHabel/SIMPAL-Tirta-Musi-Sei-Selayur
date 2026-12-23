@@ -4,9 +4,25 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
+function resolveDatabaseUrl(): string | undefined {
+  const raw = process.env.DATABASE_URL;
+  if (!raw) return undefined;
+  let url = raw;
+  if (!/poolTimeout=/i.test(url)) {
+    url = `${url.replace(/;+$/, '')};poolTimeout=30`;
+  }
+  if (!/loginTimeout=/i.test(url)) {
+    url = `${url.replace(/;+$/, '')};loginTimeout=30`;
+  }
+  return url;
+}
+
+const resolvedUrl = resolveDatabaseUrl();
+
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
+    ...(resolvedUrl ? { datasources: { db: { url: resolvedUrl } } } : {}),
     log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
   });
 

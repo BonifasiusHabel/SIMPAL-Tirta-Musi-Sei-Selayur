@@ -8,7 +8,7 @@ Total **64 FR**, **92 endpoint API**, dan **88 test case** dibagi menjadi **10 s
 3. **Serialisasi `BigInt` & `Decimal`:** Prisma mengembalikan `BigInt` untuk kolom uang/ukuran berkas (`baseAmount`, `taxAmount`, `totalAmount`, `fileSizeBytes`) yang akan melempar error pada `JSON.stringify`. Selalu konversi melalui helper `src/lib/api-response.ts`.
 4. **Kolom spasial `Unsupported("geography")`:** Tidak bisa diisi langsung melalui `prisma.*.create/update`. Selalu simpan `latitude`/`longitude` (`decimal(10,7)`) via Prisma lalu perbarui kolom `location`/`geometry` melalui `$executeRaw` dalam transaksi yang sama.
 5. **Audit log atomik:** Setiap operasi `CREATE`, `UPDATE`, `VOID`, `EXPORT`, `ROLE_CHANGE`, dan `LOGIN` dicatat ke `audit_logs` di dalam `prisma.$transaction`.
-6. **Gerbang selesai tiap sesi:** Wajib lulus `npm run typecheck`, `npm run lint`, `npm run test`, dan `npm run build`, lalu centang `[x]` item selesai di file ini dan perbarui status di `doc/TEST-PLAN-UAT.md`.
+6. **Gerbang selesai tiap sesi:** Wajib lulus `npm run typecheck`, `npm run lint`, `npm run test`, dan `npm run build`, lalu centang `[x]` item selesai di file ini, perbarui status di `doc/TEST-PLAN-UAT.md`, pastikan `.env` tidak ikut via `git status`, lalu jalankan `git add -A`, `git commit -m "version 0.abcde: deskripsi perubahan"`, dan `git push origin <branch-aktif>` (mis. `prototype`) sesuai aturan prototipe sementara di root `AGENTS.md`.
 
 ---
 
@@ -66,14 +66,14 @@ Total **64 FR**, **92 endpoint API**, dan **88 test case** dibagi menjadi **10 s
   - Bangun komponen tabel reusable (`DataTable` berbasis `@tanstack/react-table` + shadcn `Table`) yang sudah mendukung `page`, `pageSize`, `search`, `sort`, `status`, `dateFrom`, `dateTo`, *skeleton loading*, keadaan kosong berikon, dan keadaan galat agar dipakai ulang di Fase 1–6.
   - Buat komponen `StatusBadge` memakai tabel 5 kelompok warna standar di `doc/DESIGN.md` dan `PageHeader` + `StatCard` (KPI monospasi `tabular-nums`) yang konsisten di seluruh modul.
 - **Checklist FR:**
-  - [ ] FR-UMUM-02 (Wajib) Menu dan tombol tampil sesuai peran; akses langsung halaman/API di luar peran ditolak HTTP 403.
-  - [ ] FR-UMUM-03 (Wajib) Komponen & standar API daftar data (pencarian, saringan status/periode, pengurutan, pagination).
-  - [ ] FR-UMUM-04 (Wajib) Validasi Zod pada formulir & API dengan pesan galat Bahasa Indonesia yang menyebut kolom bermasalah.
-  - [ ] FR-UMUM-05 (Penting) Penonaktifan/pembatalan beralasan (tanpa hapus permanen) tercatat pada `audit_logs`.
-  - [ ] FR-ADM-01 (Wajib) Admin membuat, mengubah, menonaktifkan akun, dan menetapkan peran (pencabutan sesi instan).
-  - [ ] FR-ADM-02 (Wajib) Admin mengelola data referensi dan pengaturan sistem.
-  - [ ] FR-ADM-03 (Wajib) Pencatatan dan penayangan audit log (immutable).
-  - [ ] Lengkapi bagian reset kata sandi admin pada FR-ADM-05.
+  - [x] FR-UMUM-02 (Wajib) Menu dan tombol tampil sesuai peran; akses langsung halaman/API di luar peran ditolak HTTP 403.
+  - [x] FR-UMUM-03 (Wajib) Komponen & standar API daftar data (pencarian, saringan status/periode, pengurutan, pagination).
+  - [x] FR-UMUM-04 (Wajib) Validasi Zod pada formulir & API dengan pesan galat Bahasa Indonesia yang menyebut kolom bermasalah.
+  - [x] FR-UMUM-05 (Penting) Penonaktifan/pembatalan beralasan (tanpa hapus permanen) tercatat pada `audit_logs`.
+  - [x] FR-ADM-01 (Wajib) Admin membuat, mengubah, menonaktifkan akun, dan menetapkan peran (pencabutan sesi instan).
+  - [x] FR-ADM-02 (Wajib) Admin mengelola data referensi dan pengaturan sistem.
+  - [x] FR-ADM-03 (Wajib) Pencatatan dan penayangan audit log (immutable).
+  - [x] Lengkapi bagian reset kata sandi admin pada FR-ADM-05.
 - **Test Case Wajib Lulus (Vitest):** `TC-FR-002` s.d. `TC-FR-005`, `TC-FR-060` s.d. `TC-FR-062`, `TC-FR-064` (reset admin), `TC-NFR-002`, `TC-NFR-004`, `TC-BR-012`.
 
 ---

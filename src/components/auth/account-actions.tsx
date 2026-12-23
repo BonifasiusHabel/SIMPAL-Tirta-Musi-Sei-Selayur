@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { KeyRound, Loader2, LogOut } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -116,7 +117,9 @@ export function AccountActions() {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setFormSuccess(payload.data?.message ?? 'Kata sandi berhasil diperbarui.');
+      const msg = payload.data?.message ?? 'Kata sandi berhasil diperbarui.';
+      setFormSuccess(msg);
+      toast.success(msg);
     } catch {
       setFormError('Tidak dapat terhubung ke server. Periksa koneksi jaringan Anda.');
     } finally {

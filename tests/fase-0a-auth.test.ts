@@ -43,6 +43,7 @@ describe('Fase 0A — Core Libraries, Migrasi/Index SQL Server, Seed & Autentika
   let defaultHash = '';
 
   beforeAll(async () => {
+    await prisma.$connect();
     defaultHash = await bcrypt.hash(DEFAULT_CONTOH_PASSWORD, 10);
     // Pastikan 2 akun contoh yang dipakai uji berada pada kondisi bersih
     await prisma.users.updateMany({

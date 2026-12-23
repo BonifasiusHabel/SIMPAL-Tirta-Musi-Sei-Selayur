@@ -11,7 +11,27 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        heading: [
+          'var(--font-plus-jakarta)',
+          'Plus Jakarta Sans',
+          'system-ui',
+          'sans-serif',
+        ],
+        sans: ['var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
+        mono: [
+          'var(--font-jetbrains-mono)',
+          'JetBrains Mono',
+          'ui-monospace',
+          'SFMono-Regular',
+          'monospace',
+        ],
+      },
       colors: {
+        shell: {
+          DEFAULT: 'var(--color-shell)',
+          elevated: 'var(--color-shell-elevated)',
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
@@ -47,9 +67,14 @@ const config: Config = {
         ring: 'hsl(var(--ring))',
       },
       borderRadius: {
+        xl: '0.75rem',
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
+      },
+      boxShadow: {
+        card: 'var(--shadow-card)',
+        'card-hover': 'var(--shadow-card-hover)',
       },
     },
   },
