@@ -13,7 +13,7 @@ Patuhi seluruh aturan di doc/AGENTS.md dan bagian "Aturan Lintas Semua Fase" di 
 - JANGAN mengarang path API, enum status (wajib HURUF_BESAR_SNAKE_CASE Bahasa Indonesia), tarif, pajak, periode L2T2/L2T3, SLA, atau parameter SCADA. Tetap bangun kerangka berstatus MENUNGGU_VALIDASI dan berhenti hanya pada gerbang berhenti produksi di doc/AGENTS.md.
 - JANGAN pernah mengembalikan passwordHash di respons API; selalu konversi BigInt/Decimal melalui src/lib/api-response.ts; selalu catat audit_logs di dalam prisma.$transaction.
 
-Sebelum melapor selesai, wajib jalankan dan luluskan: typecheck, lint, test (Vitest) untuk semua TC-* fase ini, dan build. Setelah lulus, centang [x] item selesai di doc/TASKS.md dan perbarui status di doc/TEST-PLAN-UAT.md. Akhiri dengan laporan standar doc/AGENTS.md.
+Sebelum melapor selesai, wajib jalankan dan luluskan: typecheck, lint, test (Vitest) untuk semua TC-* fase ini, dan build. Setelah lulus, centang [x] item selesai di doc/TASKS.md dan perbarui status di doc/TEST-PLAN-UAT.md, lalu wajib jalankan git status (pastikan .env dan data pribadi tidak ikut), git add, git commit dengan format "version 0.abcde: deskripsi perubahan", dan git push sesuai aturan prototipe sementara di doc/AGENTS.md. Akhiri dengan laporan standar doc/AGENTS.md.
 ```
 
 ---

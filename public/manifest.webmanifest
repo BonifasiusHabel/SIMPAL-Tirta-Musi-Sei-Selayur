@@ -1,0 +1,20 @@
+{
+  "name": "Sistem Informasi IPAL Perumda Tirta Musi",
+  "short_name": "SIMPAL Tirta Musi",
+  "description": "Sistem Informasi Instalasi Pengolahan Air Limbah Perumda Tirta Musi Palembang",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0369A1",
+  "lang": "id-ID",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

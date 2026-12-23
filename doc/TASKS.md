@@ -31,11 +31,11 @@ Total **64 FR**, **92 endpoint API**, dan **88 test case** dibagi menjadi **10 s
   - Buat helper inti di `src/lib/`: `prisma.ts`, `api-response.ts` (serializer `BigInt`/`Decimal` + format `ApiResponse`, `PaginatedResponse`, `ApiError`), `auth.ts`, `rbac.ts`, `pii.ts` (masking NIK, HP, alamat), `audit.ts`.
   - Buat `prisma/seed.ts` yang membaca `seed-data-contoh.json` (7 peran dengan 2 akun `email: null` untuk memverifikasi *filtered unique index*).
 - **Checklist Tugas & FR:**
-  - [ ] Setup proyek Next.js App Router di root + Tailwind CSS + shadcn/ui + Zod + `bcryptjs` + Vitest + PWA manifest (`manifest.webmanifest`).
-  - [ ] Setup koneksi SQL Server, migrasi Prisma + *filtered unique index*, dan `prisma/seed.ts` (7 peran + DATA CONTOH fiktif).
-  - [ ] Bangun helper inti `src/lib/{prisma,api-response,auth,rbac,pii,audit}.ts`.
-  - [ ] FR-UMUM-01 (Wajib) Pengguna masuk dengan nama pengguna dan kata sandi perorangan, dan keluar dari sistem.
-  - [ ] FR-ADM-05 (Wajib) Pengguna dapat mengganti kata sandinya sendiri (bagian reset oleh admin diselesaikan di Fase 0B).
+  - [x] Setup proyek Next.js App Router di root + Tailwind CSS + shadcn/ui + Zod + `bcryptjs` + Vitest + PWA manifest (`manifest.webmanifest`).
+  - [x] Setup koneksi SQL Server, migrasi Prisma + *filtered unique index*, dan `prisma/seed.ts` (7 peran + DATA CONTOH fiktif).
+  - [x] Bangun helper inti `src/lib/{prisma,api-response,auth,rbac,pii,audit}.ts`.
+  - [x] FR-UMUM-01 (Wajib) Pengguna masuk dengan nama pengguna dan kata sandi perorangan, dan keluar dari sistem.
+  - [x] FR-ADM-05 (Wajib) Pengguna dapat mengganti kata sandinya sendiri (bagian reset oleh admin diselesaikan di Fase 0B).
 - **Test Case Wajib Lulus (Vitest):** `TC-FR-001`, `TC-FR-064` (ganti sandi sendiri), `TC-NFR-001`, `TC-NFR-002` (dasar 401/403).
 
 ---
