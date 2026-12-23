@@ -11,14 +11,15 @@ Pembimbing lapangan: (diisi)
 2. `doc/PRD.md`: ringkasan produk, lingkup, aktor, dan prioritas.
 3. `doc/AGENTS.md`: aturan wajib agent AI sebelum menulis kode.
 4. `doc/DATABASE.md`, `prisma/schema.prisma`, `database/schema.sql`: rancangan data SQL Server.
-5. `doc/DESIGN.md`: rancangan tampilan PWA.
-6. `doc/API.md` dan `openapi.yaml`: kontrak backend API.
-7. `doc/TASKS.md`: backlog eksekusi per fase berkode FR.
-8. `doc/TEST-PLAN-UAT.md`: rencana pengujian dan UAT berkode.
-9. `doc/VALIDASI-WAWANCARA.md`: 30 item validasi dan pemetaan revisinya.
-10. `doc/PROMPT-EKSEKUSI-AGENT.md`: prompt siap pakai per fase.
-11. `seed-data-contoh.json`: data fiktif berlabel DATA CONTOH.
-12. `.env.example`: contoh konfigurasi tanpa rahasia asli.
+5. `doc/DESIGN.md` dan `design-system/simpal-tirta-musi/MASTER.md`: rancangan tampilan PWA & master design system.
+6. `.agents/skills/`: skill workspace otomatis untuk agent AI (`ui-ux-pro-max`, `ui-styling`, `design-system`, `awesome-shadcn-simpal`, `simpal-sqlserver-nextjs`).
+7. `doc/API.md` dan `openapi.yaml`: kontrak backend API.
+8. `doc/TASKS.md`: backlog eksekusi per fase berkode FR.
+9. `doc/TEST-PLAN-UAT.md`: rencana pengujian dan UAT berkode.
+10. `doc/VALIDASI-WAWANCARA.md`: 30 item validasi dan pemetaan revisinya.
+11. `doc/PROMPT-EKSEKUSI-AGENT.md`: prompt siap pakai per fase.
+12. `seed-data-contoh.json`: data fiktif berlabel DATA CONTOH.
+13. `.env.example`: contoh konfigurasi tanpa rahasia asli.
 
 ## Keputusan yang sudah terkunci
 - Bahasa dan framework: TypeScript dan Next.js untuk PWA utama serta backend API.

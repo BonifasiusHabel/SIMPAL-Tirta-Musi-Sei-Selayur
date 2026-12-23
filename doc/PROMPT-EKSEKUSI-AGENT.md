@@ -4,11 +4,12 @@ Cara pakai: kirim **Prompt pembuka** digabung dengan **satu prompt fase/sub-fase
 
 ## Prompt pembuka (sertakan di awal setiap sesi)
 ```text
-Baca README.md, doc/AGENTS.md, doc/PRD.md, doc/SRS-Sistem-Informasi-IPAL-v0.2.md, doc/DATABASE.md, prisma/schema.prisma, doc/DESIGN.md, doc/API.md, openapi.yaml, doc/TASKS.md, dan doc/TEST-PLAN-UAT.md.
+Baca README.md, doc/AGENTS.md, doc/PRD.md, doc/SRS-Sistem-Informasi-IPAL-v0.2.md, doc/DATABASE.md, prisma/schema.prisma, doc/DESIGN.md, design-system/simpal-tirta-musi/MASTER.md, doc/API.md, openapi.yaml, doc/TASKS.md, dan doc/TEST-PLAN-UAT.md.
+Aktifkan dan ikuti skill workspace di .agents/skills/ (ui-ux-pro-max, ui-styling, design-system, awesome-shadcn-simpal, simpal-sqlserver-nextjs).
 
 Patuhi seluruh aturan di doc/AGENTS.md dan bagian "Aturan Lintas Semua Fase" di doc/TASKS.md:
 - Proyek Next.js (TypeScript, App Router + Route Handlers /api/*) di root repositori.
-- Tailwind CSS, shadcn/ui, design tokens & 5 kelompok warna status pada doc/DESIGN.md, Bahasa Indonesia.
+- Tailwind CSS, shadcn/ui, @tanstack/react-table, recharts, sonner, lucide-react (tanpa emoji sebagai ikon), tipografi Plus Jakarta Sans + Inter + JetBrains Mono (next/font/google), design system Executive Water-Utility Command Center (design-system/simpal-tirta-musi/MASTER.md & doc/DESIGN.md), Bahasa Indonesia.
 - Zod, bcryptjs, sesi server kustom `user_sessions` (cookie HTTP-only `ipal_session` + `SESSION_SECRET` tanpa NextAuth, plus Bearer token), SQL Server (`NEWSEQUENTIALID()`), Prisma ORM (NoAction), $executeRaw untuk kolom geography (GeoJSON), MapLibre GL JS, ExcelJS, pdfkit (PDF laporan backend), @media print (kwitansi), IndexedDB/idb dengan `clientDraftId` (offline PWA), backup/restore berbasis job infrastruktur (`backup_logs`), dan Vitest. Tanpa Rust, tanpa native Windows, tanpa Puppeteer.
 - JANGAN mengarang path API, enum status (wajib HURUF_BESAR_SNAKE_CASE Bahasa Indonesia), tarif, pajak, periode L2T2/L2T3, SLA, atau parameter SCADA. Tetap bangun kerangka berstatus MENUNGGU_VALIDASI dan berhenti hanya pada gerbang berhenti produksi di doc/AGENTS.md.
 - JANGAN pernah mengembalikan passwordHash di respons API; selalu konversi BigInt/Decimal melalui src/lib/api-response.ts; selalu catat audit_logs di dalam prisma.$transaction.
@@ -29,7 +30,7 @@ Ikuti persis daftar Endpoint API eksak (4 endpoint /api/auth/*), Halaman UI (/lo
 **Kode FR:** `FR-UMUM-02`, `FR-UMUM-03`, `FR-UMUM-04`, `FR-UMUM-05`, `FR-ADM-01`, `FR-ADM-02`, `FR-ADM-03`, `FR-ADM-05` *(bagian reset admin)*
 ```text
 Kerjakan hanya Fase 0B di doc/TASKS.md.
-Ikuti persis daftar Endpoint API eksak (12 endpoint: users, reference-data, system-settings, audit-logs, attachments), Halaman UI (layout responsif sesuai peran, /pengguna, /referensi, /pengaturan, /audit-log), komponen reusable DataTable & StatusBadge, Guardrails (jangan simpan file di public/, cabut sesi user_sessions saat nonaktif/ubah peran), dan Test Case Wajib Lulus pada Fase 0B di doc/TASKS.md.
+Ikuti persis daftar Endpoint API eksak (12 endpoint: users, reference-data, system-settings, audit-logs, attachments), peningkatan pondasi visual (muat Plus Jakarta Sans + Inter + JetBrains Mono via next/font/google, pasang @tanstack/react-table, recharts, sonner, poles ulang /login menjadi Split-Screen Editorial, bangun App Shell dark-navy #0B192C di src/app/(app)/layout.tsx, komponen reusable DataTable, StatusBadge, PageHeader, StatCard), Halaman UI (/pengguna, /referensi, /pengaturan, /audit-log), Guardrails (jangan simpan file di public/, cabut sesi user_sessions saat nonaktif/ubah peran), dan Test Case Wajib Lulus pada Fase 0B di doc/TASKS.md.
 ```
 
 ## Fase 1 — Data Induk Pelanggan, Pemberitahuan & Kerangka Dashboard

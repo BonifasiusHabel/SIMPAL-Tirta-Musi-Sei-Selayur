@@ -49,8 +49,12 @@ Total **64 FR**, **92 endpoint API**, dan **88 test case** dibagi menjadi **10 s
   - `GET /api/system-settings` (`ADMIN`), `PATCH /api/system-settings/{key}` (`ADMIN`)
   - `GET /api/audit-logs` (`ADMIN`, `PENGAWAS` lihat saja)
   - `POST /api/attachments` (Sesuai hak entitas; multipart/form-data, validasi MIME & `FILE_MAX_SIZE_MB`, simpan ke `FILE_STORAGE_PATH`, HTTP `201`), `GET /api/attachments/{id}` (Sesuai hak entitas; stream file biner dengan pengecekan RBAC)
-- **Halaman UI eksak:**
-  - Layout utama (`src/app/(app)/layout.tsx`): sidebar desktop + bottom nav/drawer mobile sesuai `doc/DESIGN.md` & menu dinamis berdasarkan `roleCode`.
+- **Halaman UI eksak & peningkatan pondasi visual:**
+  - Upgrade pondasi visual Fase 0A mengikuti `design-system/simpal-tirta-musi/MASTER.md`, `doc/DESIGN.md`, serta skill `.agents/skills/{ui-ux-pro-max,ui-styling,awesome-shadcn-simpal}`:
+    - Muat font **`Plus Jakarta Sans`**, **`Inter`**, dan **`JetBrains Mono`** via `next/font/google` di `src/app/layout.tsx` + daftarkan di `tailwind.config.ts` & `globals.css` (`tokens.css`).
+    - Pasang **`@tanstack/react-table`**, **`recharts`**, **`sonner`** (Toaster global di `RootLayout`), serta primitif shadcn/ui (`Sheet`, `Table`, `Tabs`, `Select`, `Skeleton`, `DropdownMenu`, `Separator`, `Tooltip`).
+    - Poles ulang `/login` menjadi **Split-Screen Editorial** (panel brand Perumda Tirta Musi gradien navy-ocean `#0B192C` → `#0369A1` di kiri + kartu login bersih di kanan).
+  - Layout utama (`src/app/(app)/layout.tsx`): **Sidebar desktop `#0B192C`** + header atas lengket (*breadcrumb*, notifikasi, akun) + navigasi bawah/drawer mobile sesuai `doc/DESIGN.md` & menu dinamis berdasarkan `roleCode`.
   - `/pengguna` (`ADMIN`), `/referensi` (`ADMIN`), `/pengaturan` (`ADMIN`), `/audit-log` (`ADMIN`, `PENGAWAS`).
 - **Enum & aturan kritis:**
   - `vehicle_fleets.status`: `AKTIF`, `PERAWATAN`, `NONAKTIF`.
@@ -59,8 +63,8 @@ Total **64 FR**, **92 endpoint API**, dan **88 test case** dibagi menjadi **10 s
   - `audit_logs.action`: `LOGIN`, `CREATE`, `UPDATE`, `VOID`, `EXPORT`, `ROLE_CHANGE`.
 - **Guardrails Fase 0B:**
   - Jangan pernah menyimpan berkas unggahan ke folder `public/` (berkas wajib terproteksi di `FILE_STORAGE_PATH` dan hanya diakses via `GET /api/attachments/{id}`).
-  - Bangun komponen tabel reusable (`DataTable`) yang sudah mendukung `page`, `pageSize`, `search`, `sort`, `status`, `dateFrom`, `dateTo`, keadaan kosong, dan keadaan galat agar dipakai ulang di Fase 1–6.
-  - Buat komponen `StatusBadge` memakai tabel 5 kelompok warna standar di `doc/DESIGN.md`.
+  - Bangun komponen tabel reusable (`DataTable` berbasis `@tanstack/react-table` + shadcn `Table`) yang sudah mendukung `page`, `pageSize`, `search`, `sort`, `status`, `dateFrom`, `dateTo`, *skeleton loading*, keadaan kosong berikon, dan keadaan galat agar dipakai ulang di Fase 1–6.
+  - Buat komponen `StatusBadge` memakai tabel 5 kelompok warna standar di `doc/DESIGN.md` dan `PageHeader` + `StatCard` (KPI monospasi `tabular-nums`) yang konsisten di seluruh modul.
 - **Checklist FR:**
   - [ ] FR-UMUM-02 (Wajib) Menu dan tombol tampil sesuai peran; akses langsung halaman/API di luar peran ditolak HTTP 403.
   - [ ] FR-UMUM-03 (Wajib) Komponen & standar API daftar data (pencarian, saringan status/periode, pengurutan, pagination).

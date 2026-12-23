@@ -9,8 +9,13 @@ Urutan sumber kebenaran:
 3. `doc/PRD.md`
 4. `doc/DATABASE.md`, `prisma/schema.prisma`, `database/schema.sql`
 5. `doc/API.md`, `openapi.yaml`
-6. `doc/DESIGN.md`
+6. `doc/DESIGN.md` dan `design-system/simpal-tirta-musi/MASTER.md` (`tokens.css`, `tokens.json`)
 7. `doc/TASKS.md` dan `doc/TEST-PLAN-UAT.md`
+
+## Skill Workspace Wajib (`.agents/skills/`)
+Repositori ini memiliki skill workspace yang otomatis terdeteksi Antigravity. Sebelum menulis kode terkait, agent **wajib membaca dan mengikuti**:
+- **UI/UX & Desain:** `.agents/skills/ui-ux-pro-max/SKILL.md`, `.agents/skills/ui-styling/SKILL.md`, `.agents/skills/design-system/SKILL.md`, dan `.agents/skills/awesome-shadcn-simpal/SKILL.md` (beserta `design-system/simpal-tirta-musi/MASTER.md`).
+- **Backend, SQL Server & Keamanan:** `.agents/skills/simpal-sqlserver-nextjs/SKILL.md`.
 
 Bila ada pertentangan antar dokumen, agent berhenti dan melaporkan pertentangannya, bukan memilih sendiri.
 
@@ -24,7 +29,7 @@ Bila ada pertentangan antar dokumen, agent berhenti dan melaporkan pertentangann
   - `src/services/` — logika bisnis per modul yang dipanggil Route Handlers
   - `prisma/seed.ts` — skrip seed dari `seed-data-contoh.json`
   - `tests/` — pengujian otomatis Vitest
-- **Tampilan:** Tailwind CSS dan shadcn/ui, Bahasa Indonesia, responsif untuk komputer kantor dan telepon genggam.
+- **Tampilan & UI Polish:** Tailwind CSS, shadcn/ui, `lucide-react` (tanpa emoji sebagai ikon), **`@tanstack/react-table`** (DataTable), **`recharts`** (grafik dashboard & SCADA), **`sonner`** (toast notifikasi), serta tipografi **`Plus Jakarta Sans`** + **`Inter`** + **`JetBrains Mono`** dimuat via `next/font/google`. Bahasa Indonesia, responsif komputer kantor & telepon genggam, mengikuti `doc/DESIGN.md` dan `design-system/simpal-tirta-musi/MASTER.md`.
 - **Validasi:** Zod untuk seluruh payload API dan formulir, menghasilkan respons galat terstandar (`code`, `message`, `details[{field, message}]`).
 - **Basis data:** Microsoft SQL Server di server yang disetujui perusahaan.
 - **Akses data:** Prisma ORM untuk tabel relasional dan migrasi (`onDelete: NoAction, onUpdate: NoAction` pada seluruh relasi SQL Server). Query SQL khusus (`$queryRaw` / `$executeRaw`) untuk kolom spasial `geography` dengan pertukaran data peta memakai GeoJSON (serta WKT *on-demand* via `.STAsText()`).

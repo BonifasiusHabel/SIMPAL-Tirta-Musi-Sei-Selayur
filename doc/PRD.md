@@ -36,7 +36,7 @@ Di luar lingkup: penggantian perangkat SCADA dan jaringan fisik, penggantian SIM
 
 ## 5. Stack terkunci
 - Bahasa dan framework: TypeScript dan Next.js (App Router + Route Handlers `/api/*`, diinisialisasi di root repositori) untuk PWA utama serta backend API.
-- Tampilan: Tailwind CSS dan shadcn/ui, Bahasa Indonesia, responsif untuk komputer kantor dan telepon genggam.
+- Tampilan: Tailwind CSS, shadcn/ui, `@tanstack/react-table`, `recharts`, `sonner`, `lucide-react`, dan tipografi `Plus Jakarta Sans` + `Inter` + `JetBrains Mono` (`next/font/google`), mengikuti `design-system/simpal-tirta-musi/MASTER.md` & `doc/DESIGN.md`, Bahasa Indonesia, responsif untuk komputer kantor dan telepon genggam.
 - Validasi & pengujian: Zod untuk validasi formulir/API dan Vitest untuk pengujian otomatis.
 - Basis data: Microsoft SQL Server di server yang disetujui perusahaan.
 - Akses data: Prisma ORM (`onDelete: NoAction, onUpdate: NoAction`) untuk tabel relasional dan migrasi. Query SQL khusus untuk kolom spasial geography atau geometry, dengan pertukaran data peta memakai GeoJSON (serta WKT on-demand).
