@@ -126,8 +126,12 @@ describe('Fase 0B — RBAC Layout, Manajemen Pengguna, Data Referensi, Settings,
       expect(pengawasNav).not.toContain('/pengaturan');
 
       const csNav = getNavigationForRole('CS').map((n) => n.href);
-      expect(csNav).toEqual(['/dashboard']);
+      expect(csNav).toContain('/dashboard');
+      expect(csNav).not.toContain('/pengguna');
+      expect(csNav).not.toContain('/referensi');
+      expect(csNav).not.toContain('/pengaturan');
       expect(csNav).not.toContain('/audit-log');
+      expect(csNav).not.toContain('/cadangan');
 
       const mobileNavPetugas = getMobileBottomNavForRole('PETUGAS_L2T');
       expect(mobileNavPetugas.length).toBeLessThanOrEqual(5);

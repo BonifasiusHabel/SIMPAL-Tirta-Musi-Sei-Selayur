@@ -115,7 +115,7 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     iconName: 'Users',
     group: 'OPERASIONAL',
     allowedRoles: ['ADMIN', 'OPERATOR', 'PETUGAS_L2T', 'SURVEYOR', 'CS', 'PENGAWAS', 'PIMPINAN'],
-    availableInCurrentPhase: false,
+    availableInCurrentPhase: true,
   },
   {
     href: '/layanan-lumpur-tinja',

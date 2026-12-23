@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Activity,
-  Bell,
   ClipboardCheck,
   Database,
   Droplets,
@@ -33,6 +32,7 @@ import {
 } from '@/lib/rbac';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { AccountActions } from '@/components/auth/account-actions';
+import { NotificationBell } from '@/components/layout/notification-bell';
 import {
   Sheet,
   SheetContent,
@@ -41,13 +41,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
 const ICON_MAP: Record<NavItemConfig['iconName'], LucideIcon> = {
@@ -266,32 +259,7 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Notification Bell */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="Pemberitahuan dalam aplikasi"
-                  className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
-                >
-                  <Bell className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                  {unreadNotificationCount > 0 ? (
-                    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 font-mono text-[10px] font-bold text-white">
-                      {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
-                    </span>
-                  ) : null}
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-72">
-                <DropdownMenuLabel>Pemberitahuan Aplikasi</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <div className="px-3 py-4 text-center text-xs text-slate-500">
-                  {unreadNotificationCount > 0
-                    ? `Anda memiliki ${unreadNotificationCount} pemberitahuan belum dibaca.`
-                    : 'Belum ada pemberitahuan baru saat ini.'}
-                </div>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <NotificationBell initialUnreadCount={unreadNotificationCount} />
 
             <div className="hidden items-center gap-2 md:flex">
               <StatusBadge

@@ -1,0 +1,428 @@
+import { Prisma } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
+import { AppError } from '@/lib/api-response';
+import type { AuthenticatedUser } from '@/lib/rbac';
+import { buildDateRangeFilter } from '@/lib/pagination';
+
+const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+export interface DashboardDateRange {
+  dateFrom: string;
+  dateTo: string;
+}
+
+export function parseDashboardDateRange(urlOrRequest: Request | URL): DashboardDateRange {
+  const url =
+    urlOrRequest instanceof URL ? urlOrRequest : new URL(urlOrRequest.url);
+  const dateFrom = (url.searchParams.get('dateFrom') ?? '').trim();
+  const dateTo = (url.searchParams.get('dateTo') ?? '').trim();
+
+  if (dateFrom && !ISO_DATE_REGEX.test(dateFrom)) {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      'Format dateFrom harus YYYY-MM-DD.',
+      400,
+      [{ field: 'dateFrom', message: 'Format tanggal harus YYYY-MM-DD.' }]
+    );
+  }
+
+  if (dateTo && !ISO_DATE_REGEX.test(dateTo)) {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      'Format dateTo harus YYYY-MM-DD.',
+      400,
+      [{ field: 'dateTo', message: 'Format tanggal harus YYYY-MM-DD.' }]
+    );
+  }
+
+  if (dateFrom && dateTo && dateFrom > dateTo) {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      'Rentang tanggal tidak valid: dateFrom tidak boleh melebihi dateTo.',
+      400,
+      [{ field: 'dateFrom', message: 'Tanggal awal tidak boleh melebihi tanggal akhir.' }]
+    );
+  }
+
+  return { dateFrom, dateTo };
+}
+
+export async function getDashboardSummary(
+  actor: AuthenticatedUser,
+  range: DashboardDateRange
+) {
+  const dateFilter = buildDateRangeFilter(range.dateFrom, range.dateTo);
+  const now = new Date();
+  const startOfTodayWib = new Date(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(now) + 'T00:00:00.000+07:00'
+  );
+  const endOfTodayWib = new Date(startOfTodayWib.getTime() + 24 * 60 * 60 * 1000 - 1);
+
+  const customerWhereBase: Prisma.CustomersWhereInput = dateFilter
+    ? { createdAt: dateFilter }
+    : {};
+
+  const scheduleWhereBase: Prisma.DesludgingSchedulesWhereInput = {
+    ...(dateFilter ? { scheduledStart: dateFilter } : {}),
+    ...(actor.roleCode === 'PETUGAS_L2T'
+      ? {
+          scheduleOfficersDesludgingScheduleId: {
+            some: { userId: actor.id },
+          },
+        }
+      : {}),
+  };
+
+  const complaintWhereBase: Prisma.ComplaintsWhereInput = {
+    ...(dateFilter ? { createdAt: dateFilter } : {}),
+    ...(actor.roleCode === 'PETUGAS_L2T' ? { assignedTo: actor.id } : {}),
+  };
+
+  const disposalWhereBase: Prisma.WasteDisposalsWhereInput = {
+    status: { not: 'BATAL' },
+    ...(dateFilter ? { disposedAt: dateFilter } : {}),
+  };
+
+  const [
+    totalActiveCustomers,
+    pelangganCount,
+    calonCount,
+    nonaktifCount,
+    desludgingCompleted,
+    desludgingPending,
+    desludgingToday,
+    openComplaints,
+    overdueComplaints,
+    openComplaintPriorities,
+    disposalAgg,
+    receiptAgg,
+    activeAssetsCount,
+    openAssetFaultsCount,
+    activeScadaPointsCount,
+    latestScadaReading,
+    unreadNotificationsCount,
+  ] = await Promise.all([
+    prisma.customers.count({
+      where: { ...customerWhereBase, isActive: true },
+    }),
+    prisma.customers.count({
+      where: { ...customerWhereBase, isActive: true, customerStatus: 'PELANGGAN' },
+    }),
+    prisma.customers.count({
+      where: { ...customerWhereBase, isActive: true, customerStatus: 'CALON' },
+    }),
+    prisma.customers.count({
+      where: {
+        ...customerWhereBase,
+        OR: [{ isActive: false }, { customerStatus: 'NONAKTIF' }],
+      },
+    }),
+    prisma.desludgingSchedules.count({
+      where: { ...scheduleWhereBase, status: 'SELESAI' },
+    }),
+    prisma.desludgingSchedules.count({
+      where: {
+        ...scheduleWhereBase,
+        status: { notIn: ['SELESAI', 'BATAL', 'JADWAL_ULANG'] },
+      },
+    }),
+    prisma.desludgingSchedules.count({
+      where: {
+        scheduledStart: { gte: startOfTodayWib, lte: endOfTodayWib },
+        status: { not: 'BATAL' },
+        ...(actor.roleCode === 'PETUGAS_L2T'
+          ? {
+              scheduleOfficersDesludgingScheduleId: {
+                some: { userId: actor.id },
+              },
+            }
+          : {}),
+      },
+    }),
+    prisma.complaints.count({
+      where: { ...complaintWhereBase, status: { not: 'SELESAI' } },
+    }),
+    prisma.complaints.count({
+      where: {
+        ...complaintWhereBase,
+        status: { not: 'SELESAI' },
+        dueAt: { not: null, lt: now },
+      },
+    }),
+    prisma.complaints.groupBy({
+      by: ['priority'],
+      where: { ...complaintWhereBase, status: { not: 'SELESAI' } },
+      _count: { _all: true },
+    }),
+    prisma.wasteDisposals.aggregate({
+      where: disposalWhereBase,
+      _count: { _all: true },
+      _sum: { volumeLiter: true },
+    }),
+    prisma.receipts.aggregate({
+      where: {
+        status: 'AKTIF',
+        ...(dateFilter ? { issuedAt: dateFilter } : {}),
+      },
+      _count: { _all: true },
+      _sum: { totalAmount: true },
+    }),
+    prisma.assets.count({ where: { isActive: true } }),
+    prisma.assetMaintenanceLogs.count({
+      where: { logType: 'GANGGUAN', status: { not: 'SELESAI' } },
+    }),
+    prisma.scadaPoints.count({ where: { isActive: true } }),
+    prisma.scadaReadings.findFirst({
+      orderBy: { readingAt: 'desc' },
+      select: {
+        id: true,
+        readingAt: true,
+        value: true,
+        qualityFlag: true,
+        scadaPointRel: {
+          select: {
+            pointCode: true,
+            parameterName: true,
+            unit: true,
+          },
+        },
+      },
+    }),
+    prisma.notifications.count({
+      where: { userId: actor.id, isRead: false },
+    }),
+  ]);
+
+  const byPriority: Record<'RENDAH' | 'SEDANG' | 'TINGGI' | 'DARURAT', number> = {
+    RENDAH: 0,
+    SEDANG: 0,
+    TINGGI: 0,
+    DARURAT: 0,
+  };
+  for (const row of openComplaintPriorities) {
+    const key = row.priority.toUpperCase();
+    if (key in byPriority) {
+      byPriority[key as keyof typeof byPriority] = row._count._all;
+    }
+  }
+
+  return {
+    period: {
+      dateFrom: range.dateFrom || null,
+      dateTo: range.dateTo || null,
+    },
+    customers: {
+      totalActive: totalActiveCustomers,
+      pelangganCount,
+      calonCount,
+      nonaktifCount,
+    },
+    desludging: {
+      completedCount: desludgingCompleted,
+      pendingCount: desludgingPending,
+      todaySchedulesCount: desludgingToday,
+    },
+    complaints: {
+      openCount: openComplaints,
+      overdueCount: overdueComplaints,
+      byPriority,
+    },
+    wasteDisposals: {
+      transactionCount: disposalAgg._count._all,
+      totalVolumeLiter: disposalAgg._sum.volumeLiter ?? 0,
+      activeReceiptCount: receiptAgg._count._all,
+      totalRevenueAmount: receiptAgg._sum.totalAmount ?? BigInt(0),
+    },
+    assetsScada: {
+      activeAssetsCount,
+      openFaultsCount: openAssetFaultsCount,
+      activePointsCount: activeScadaPointsCount,
+      latestReading: latestScadaReading,
+    },
+    notifications: {
+      unreadCount: unreadNotificationsCount,
+    },
+  };
+}
+
+const INDONESIAN_SHORT_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+] as const;
+
+function toWibYearMonth(date: Date): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+  }).format(date);
+  return parts.slice(0, 7);
+}
+
+function toWibIsoDay(date: Date): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
+function formatMonthLabel(ym: string): string {
+  const [y, m] = ym.split('-');
+  const idx = Number.parseInt(m ?? '1', 10) - 1;
+  return `${INDONESIAN_SHORT_MONTHS[idx] ?? m} ${y}`;
+}
+
+function formatDayLabel(ymd: string): string {
+  const [, m, d] = ymd.split('-');
+  const idx = Number.parseInt(m ?? '1', 10) - 1;
+  return `${d} ${INDONESIAN_SHORT_MONTHS[idx] ?? m}`;
+}
+
+export async function getDashboardTrends(range: DashboardDateRange) {
+  const now = new Date();
+  let startDate: Date;
+  let endDate: Date;
+
+  if (range.dateFrom && range.dateTo) {
+    startDate = new Date(`${range.dateFrom}T00:00:00.000+07:00`);
+    endDate = new Date(`${range.dateTo}T23:59:59.999+07:00`);
+  } else {
+    endDate = now;
+    const d = new Date(now);
+    d.setMonth(d.getMonth() - 5);
+    d.setDate(1);
+    d.setHours(0, 0, 0, 0);
+    startDate = d;
+  }
+
+  const diffDays = Math.ceil(
+    (endDate.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000)
+  );
+  const granularity: 'DAILY' | 'MONTHLY' = diffDays <= 31 ? 'DAILY' : 'MONTHLY';
+
+  const bucketKeys: string[] = [];
+  if (granularity === 'DAILY') {
+    const cursor = new Date(startDate);
+    while (cursor.getTime() <= endDate.getTime() && bucketKeys.length < 35) {
+      const key = toWibIsoDay(cursor);
+      if (!bucketKeys.includes(key)) {
+        bucketKeys.push(key);
+      }
+      cursor.setDate(cursor.getDate() + 1);
+    }
+  } else {
+    const cursor = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+    const limit = new Date(endDate.getFullYear(), endDate.getMonth(), 1);
+    while (cursor.getTime() <= limit.getTime() && bucketKeys.length < 24) {
+      const ym = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`;
+      bucketKeys.push(ym);
+      cursor.setMonth(cursor.getMonth() + 1);
+    }
+  }
+
+  const [schedules, complaints, disposals] = await Promise.all([
+    prisma.desludgingSchedules.findMany({
+      where: {
+        scheduledStart: { gte: startDate, lte: endDate },
+        status: { not: 'BATAL' },
+      },
+      select: { scheduledStart: true },
+    }),
+    prisma.complaints.findMany({
+      where: {
+        createdAt: { gte: startDate, lte: endDate },
+      },
+      select: { createdAt: true },
+    }),
+    prisma.wasteDisposals.findMany({
+      where: {
+        disposedAt: { gte: startDate, lte: endDate },
+        status: { not: 'BATAL' },
+      },
+      select: { disposedAt: true },
+    }),
+  ]);
+
+  const bucketMap = new Map<
+    string,
+    {
+      periodKey: string;
+      label: string;
+      desludgingCount: number;
+      complaintsCount: number;
+      wasteDisposalsCount: number;
+    }
+  >();
+
+  for (const key of bucketKeys) {
+    bucketMap.set(key, {
+      periodKey: key,
+      label: granularity === 'DAILY' ? formatDayLabel(key) : formatMonthLabel(key),
+      desludgingCount: 0,
+      complaintsCount: 0,
+      wasteDisposalsCount: 0,
+    });
+  }
+
+  for (const s of schedules) {
+    const key =
+      granularity === 'DAILY'
+        ? toWibIsoDay(s.scheduledStart)
+        : toWibYearMonth(s.scheduledStart);
+    const entry = bucketMap.get(key);
+    if (entry) entry.desludgingCount += 1;
+  }
+
+  for (const c of complaints) {
+    const key =
+      granularity === 'DAILY'
+        ? toWibIsoDay(c.createdAt)
+        : toWibYearMonth(c.createdAt);
+    const entry = bucketMap.get(key);
+    if (entry) entry.complaintsCount += 1;
+  }
+
+  for (const w of disposals) {
+    const key =
+      granularity === 'DAILY'
+        ? toWibIsoDay(w.disposedAt)
+        : toWibYearMonth(w.disposedAt);
+    const entry = bucketMap.get(key);
+    if (entry) entry.wasteDisposalsCount += 1;
+  }
+
+  const series = Array.from(bucketMap.values());
+  const hasOperationalData = series.some(
+    (item) =>
+      item.desludgingCount > 0 ||
+      item.complaintsCount > 0 ||
+      item.wasteDisposalsCount > 0
+  );
+
+  return {
+    period: {
+      dateFrom: range.dateFrom || toWibIsoDay(startDate),
+      dateTo: range.dateTo || toWibIsoDay(endDate),
+      granularity,
+    },
+    hasOperationalData,
+    series,
+  };
+}

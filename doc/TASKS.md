@@ -99,14 +99,14 @@ Total **64 FR**, **92 endpoint API**, dan **88 test case** dibagi menjadi **10 s
   - Koordinat `latitude`/`longitude` divalidasi rentang valid (`-90..90`, `-180..180`) dengan presisi `decimal(10,7)`.
   - Jangan buat angka dummy/hardcode di `/dashboard`; selalu query dari DB (mengembalikan `0` bila belum ada data).
 - **Checklist FR:**
-  - [ ] Kerangka halaman `/dashboard` + `GET /api/dashboard/summary` & `GET /api/dashboard/trends`.
-  - [ ] FR-PLG-01 (Wajib) Tambah, ubah, dan nonaktifkan pelanggan/calon pelanggan beralasan.
-  - [ ] FR-PLG-02 (Wajib) Kolom wajib identitas, alamat, koordinat (`decimal(10,7)`), status berlangganan, jenis layanan.
-  - [ ] FR-PLG-03 (Penting) Peringatan & daftar kemiripan data sebelum simpan (NIK, HP, alamat).
-  - [ ] FR-PLG-04 (Wajib) Penyamaran PII pada API, daftar, dan rincian sesuai peran.
-  - [ ] FR-PLG-05 (Penting) Rincian pelanggan memuat riwayat survei, layanan lumpur tinja, dan keluhan.
-  - [ ] FR-PLG-06 (Penting) Konversi calon pelanggan → pelanggan tanpa mengisi ulang data.
-  - [ ] FR-UMUM-06 (Penting) Pemberitahuan dalam aplikasi & tandai sudah dibaca.
+  - [x] Kerangka halaman `/dashboard` + `GET /api/dashboard/summary` & `GET /api/dashboard/trends`.
+  - [x] FR-PLG-01 (Wajib) Tambah, ubah, dan nonaktifkan pelanggan/calon pelanggan beralasan.
+  - [x] FR-PLG-02 (Wajib) Kolom wajib identitas, alamat, koordinat (`decimal(10,7)`), status berlangganan, jenis layanan.
+  - [x] FR-PLG-03 (Penting) Peringatan & daftar kemiripan data sebelum simpan (NIK, HP, alamat).
+  - [x] FR-PLG-04 (Wajib) Penyamaran PII pada API, daftar, dan rincian sesuai peran.
+  - [x] FR-PLG-05 (Penting) Rincian pelanggan memuat riwayat survei, layanan lumpur tinja, dan keluhan.
+  - [x] FR-PLG-06 (Penting) Konversi calon pelanggan → pelanggan tanpa mengisi ulang data.
+  - [x] FR-UMUM-06 (Penting) Pemberitahuan dalam aplikasi & tandai sudah dibaca.
 - **Test Case Wajib Lulus (Vitest):** `TC-FR-006`, `TC-FR-013` s.d. `TC-FR-018`, `TC-NFR-003`, `TC-BR-001`.
 
 ---
