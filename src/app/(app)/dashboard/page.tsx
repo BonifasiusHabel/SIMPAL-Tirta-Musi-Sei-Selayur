@@ -7,8 +7,10 @@ import {
   getDashboardSummary,
   getDashboardTrends,
 } from '@/services/dashboard.service';
+import { getTodayAndUpcomingSchedules } from '@/services/desludging.service';
 import {
   DashboardOverviewClient,
+  type DashboardSchedulesTodayData,
   type DashboardSummaryData,
   type DashboardTrendsData,
 } from '@/components/dashboard/dashboard-overview-client';
@@ -31,23 +33,44 @@ export default async function DashboardPage() {
     'ADMIN',
   ]);
 
+  const canViewDesludging = hasRole(session.user.roleCode, [
+    'ADMIN',
+    'OPERATOR',
+    'PETUGAS_L2T',
+    'CS',
+    'PENGAWAS',
+    'PIMPINAN',
+  ]);
+
   const defaultRange = { dateFrom: '', dateTo: '' };
-  const [rawSummary, rawTrends] = await Promise.all([
+  const [rawSummary, rawTrends, rawTodaySchedules] = await Promise.all([
     getDashboardSummary(session.user, defaultRange),
     canViewTrends ? getDashboardTrends(defaultRange) : Promise.resolve(null),
+    canViewDesludging
+      ? getTodayAndUpcomingSchedules(session.user)
+      : Promise.resolve({
+          todayDate: '',
+          todaySchedules: [],
+          upcomingSchedules: [],
+        }),
   ]);
 
   const initialSummary = serializeData(rawSummary) as DashboardSummaryData;
   const initialTrends = rawTrends
     ? (serializeData(rawTrends) as DashboardTrendsData)
     : null;
+  const initialSchedulesToday = serializeData(
+    rawTodaySchedules
+  ) as DashboardSchedulesTodayData;
 
   return (
     <DashboardOverviewClient
       user={session.user}
       canViewTrends={canViewTrends}
+      canViewDesludging={canViewDesludging}
       initialSummary={initialSummary}
       initialTrends={initialTrends}
+      initialSchedulesToday={initialSchedulesToday}
     />
   );
 }

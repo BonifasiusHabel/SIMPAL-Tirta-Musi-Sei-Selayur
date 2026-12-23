@@ -95,7 +95,13 @@ export async function getDashboardSummary(
     nonaktifCount,
     desludgingCompleted,
     desludgingPending,
+    desludgingAwaitingConfirmation,
+    desludgingAwaitingVerification,
     desludgingToday,
+    l2t2Completed,
+    l2t2Pending,
+    l2t3Completed,
+    l2t3Pending,
     openComplaints,
     overdueComplaints,
     openComplaintPriorities,
@@ -133,8 +139,21 @@ export async function getDashboardSummary(
     }),
     prisma.desludgingSchedules.count({
       where: {
+        ...scheduleWhereBase,
+        status: 'SELESAI_MENUNGGU_KONFIRMASI',
+      },
+    }),
+    prisma.serviceRequests.count({
+      where: {
+        ...(dateFilter ? { requestedAt: dateFilter } : {}),
+        status: 'BARU',
+        verificationStatus: 'MENUNGGU',
+      },
+    }),
+    prisma.desludgingSchedules.count({
+      where: {
         scheduledStart: { gte: startOfTodayWib, lte: endOfTodayWib },
-        status: { not: 'BATAL' },
+        status: { notIn: ['BATAL', 'JADWAL_ULANG'] },
         ...(actor.roleCode === 'PETUGAS_L2T'
           ? {
               scheduleOfficersDesludgingScheduleId: {
@@ -142,6 +161,34 @@ export async function getDashboardSummary(
               },
             }
           : {}),
+      },
+    }),
+    prisma.desludgingSchedules.count({
+      where: {
+        ...scheduleWhereBase,
+        status: 'SELESAI',
+        serviceRequestRel: { serviceType: 'L2T2' },
+      },
+    }),
+    prisma.desludgingSchedules.count({
+      where: {
+        ...scheduleWhereBase,
+        status: { notIn: ['SELESAI', 'BATAL', 'JADWAL_ULANG'] },
+        serviceRequestRel: { serviceType: 'L2T2' },
+      },
+    }),
+    prisma.desludgingSchedules.count({
+      where: {
+        ...scheduleWhereBase,
+        status: 'SELESAI',
+        serviceRequestRel: { serviceType: 'L2T3' },
+      },
+    }),
+    prisma.desludgingSchedules.count({
+      where: {
+        ...scheduleWhereBase,
+        status: { notIn: ['SELESAI', 'BATAL', 'JADWAL_ULANG'] },
+        serviceRequestRel: { serviceType: 'L2T3' },
       },
     }),
     prisma.complaints.count({
@@ -225,7 +272,13 @@ export async function getDashboardSummary(
     desludging: {
       completedCount: desludgingCompleted,
       pendingCount: desludgingPending,
+      awaitingConfirmationCount: desludgingAwaitingConfirmation,
+      awaitingVerificationCount: desludgingAwaitingVerification,
       todaySchedulesCount: desludgingToday,
+      byServiceType: {
+        L2T2: { completed: l2t2Completed, pending: l2t2Pending },
+        L2T3: { completed: l2t3Completed, pending: l2t3Pending },
+      },
     },
     complaints: {
       openCount: openComplaints,

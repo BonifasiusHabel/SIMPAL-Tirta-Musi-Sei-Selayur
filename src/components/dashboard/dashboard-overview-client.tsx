@@ -8,6 +8,7 @@ import {
   BarChart3,
   Calendar,
   CalendarClock,
+  Clock,
   Factory,
   Inbox,
   MessageSquareWarning,
@@ -56,7 +57,13 @@ export interface DashboardSummaryData {
   desludging: {
     completedCount: number;
     pendingCount: number;
+    awaitingConfirmationCount?: number;
+    awaitingVerificationCount?: number;
     todaySchedulesCount: number;
+    byServiceType?: {
+      L2T2: { completed: number; pending: number };
+      L2T3: { completed: number; pending: number };
+    };
   };
   complaints: {
     openCount: number;
@@ -111,10 +118,71 @@ export interface DashboardTrendsData {
   }>;
 }
 
+export interface DashboardScheduleCardItem {
+  id: string;
+  scheduleCode: string;
+  serviceRequestId: string;
+  targetHref: string;
+  scheduledStart: string;
+  scheduledEnd: string | null;
+  status: string;
+  vehicleFleet: {
+    id: string;
+    code: string;
+    plateNumber: string;
+  } | null;
+  officers: Array<{
+    id: string;
+    username: string;
+    fullName: string;
+  }>;
+  serviceRequest: {
+    id: string;
+    requestCode: string;
+    serviceType: string;
+    customer: {
+      id: string;
+      customerCode: string;
+      fullName: string;
+      address: string;
+      piiMasked?: boolean;
+    };
+  };
+}
+
+export interface DashboardSchedulesTodayData {
+  todayDate: string;
+  todaySchedules: DashboardScheduleCardItem[];
+  upcomingSchedules: DashboardScheduleCardItem[];
+}
+
 function formatRupiah(amount: number | string): string {
   const num = typeof amount === 'string' ? Number(amount) : amount;
   if (!Number.isFinite(num)) return `Rp${amount}`;
   return `Rp${num.toLocaleString('id-ID')}`;
+}
+
+function formatWibTimeRange(startIso: string, endIso: string | null): string {
+  try {
+    const timeFmt = new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const dateFmt = new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      day: '2-digit',
+      month: 'short',
+    });
+    const start = new Date(startIso);
+    if (!endIso) {
+      return `${dateFmt.format(start)}, ${timeFmt.format(start)} WIB`;
+    }
+    const end = new Date(endIso);
+    return `${dateFmt.format(start)}, ${timeFmt.format(start)}–${timeFmt.format(end)} WIB`;
+  } catch {
+    return startIso;
+  }
 }
 
 function getLocalIsoDate(offsetDays = 0): string {
@@ -134,18 +202,24 @@ function getStartOfMonthIsoDate(): string {
 export function DashboardOverviewClient({
   user,
   canViewTrends,
+  canViewDesludging,
   initialSummary,
   initialTrends,
+  initialSchedulesToday,
 }: {
   user: AuthenticatedUser;
   canViewTrends: boolean;
+  canViewDesludging: boolean;
   initialSummary: DashboardSummaryData;
   initialTrends: DashboardTrendsData | null;
+  initialSchedulesToday: DashboardSchedulesTodayData;
 }) {
   const [dateFrom, setDateFrom] = React.useState('');
   const [dateTo, setDateTo] = React.useState('');
   const [summary, setSummary] = React.useState<DashboardSummaryData>(initialSummary);
   const [trends, setTrends] = React.useState<DashboardTrendsData | null>(initialTrends);
+  const [schedulesToday, setSchedulesToday] =
+    React.useState<DashboardSchedulesTodayData>(initialSchedulesToday);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
 
   const roleLabel = ROLE_LABELS[user.roleCode] ?? user.roleCode;
@@ -164,9 +238,12 @@ export function DashboardOverviewClient({
         if (nextTo) params.set('dateTo', nextTo);
         const qs = params.toString() ? `?${params.toString()}` : '';
 
-        const [sumRes, trendRes] = await Promise.all([
+        const [sumRes, trendRes, todayRes] = await Promise.all([
           fetch(`/api/dashboard/summary${qs}`),
           canViewTrends ? fetch(`/api/dashboard/trends${qs}`) : Promise.resolve(null),
+          canViewDesludging
+            ? fetch('/api/dashboard/schedules/today')
+            : Promise.resolve(null),
         ]);
 
         if (sumRes.ok) {
@@ -178,11 +255,16 @@ export function DashboardOverviewClient({
           const trendJson = await trendRes.json();
           setTrends(trendJson.data as DashboardTrendsData);
         }
+
+        if (todayRes && todayRes.ok) {
+          const todayJson = await todayRes.json();
+          setSchedulesToday(todayJson.data as DashboardSchedulesTodayData);
+        }
       } finally {
         setIsRefreshing(false);
       }
     },
-    [canViewTrends]
+    [canViewDesludging, canViewTrends]
   );
 
   function applyPreset(fromVal: string, toVal: string) {
@@ -280,22 +362,36 @@ export function DashboardOverviewClient({
         </div>
       </div>
 
-      {/* Bento KPI Strip — pure DB numbers (0 when empty) */}
+      {/* Bento KPI Strip — FR-DASH-01 connected to real L2T schedules */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          label="Penyedotan Selesai"
+          value={summary.desludging.completedCount}
+          subtitle={`${summary.desludging.pendingCount} belum selesai (L2T2/L2T3)`}
+          icon={Truck}
+          tone="teal"
+          isLoading={isRefreshing}
+          badge={
+            summary.desludging.byServiceType ? (
+              <span className="font-mono text-[11px] text-slate-500">
+                L2T2:{' '}
+                {summary.desludging.byServiceType.L2T2.completed}/
+                {summary.desludging.byServiceType.L2T2.completed +
+                  summary.desludging.byServiceType.L2T2.pending}{' '}
+                • L2T3:{' '}
+                {summary.desludging.byServiceType.L2T3.completed}/
+                {summary.desludging.byServiceType.L2T3.completed +
+                  summary.desludging.byServiceType.L2T3.pending}
+              </span>
+            ) : undefined
+          }
+        />
         <StatCard
           label="Data Induk Pelanggan"
           value={summary.customers.totalActive}
           subtitle={`${summary.customers.pelangganCount} pelanggan • ${summary.customers.calonCount} calon`}
           icon={Users}
           tone="primary"
-          isLoading={isRefreshing}
-        />
-        <StatCard
-          label="Penyedotan Lumpur Tinja"
-          value={summary.desludging.completedCount}
-          subtitle={`${summary.desludging.pendingCount} belum selesai`}
-          icon={Truck}
-          tone="teal"
           isLoading={isRefreshing}
         />
         <StatCard
@@ -316,42 +412,135 @@ export function DashboardOverviewClient({
         />
       </div>
 
-      {/* Middle Section: Schedule Frame + SCADA/Assets Frame */}
+      {/* Middle Section: FR-DASH-02 Today & Upcoming Desludging Schedules + SCADA/Assets Frame */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Jadwal Penyedotan Hari Ini (Kerangka Fase 2) */}
         <Card className="lg:col-span-7">
           <CardHeader>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="flex items-center gap-2">
                 <CalendarClock
                   className="h-5 w-5 text-sky-700"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <span>Jadwal Penyedotan Hari Ini</span>
+                <span>Jadwal Penyedotan Hari Ini & Terdekat</span>
               </CardTitle>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-700">
-                {summary.desludging.todaySchedulesCount} Jadwal
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-sky-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-sky-800">
+                  {schedulesToday.todaySchedules.length} Hari Ini
+                </span>
+                {canViewDesludging ? (
+                  <Button asChild variant="outline" size="sm">
+                    <Link href="/layanan-lumpur-tinja">
+                      <span>Buka Modul L2T</span>
+                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    </Link>
+                  </Button>
+                ) : null}
+              </div>
             </div>
             <CardDescription>
-              Daftar penjadwalan armada dan petugas layanan lumpur tinja L2T2/L2T3 pada hari ini.
+              Pelaksanaan penyedotan lumpur tinja L2T2 & L2T3 hari ini beserta jadwal terdekat berikutnya.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-10 text-center">
-              <div className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-2xs ring-1 ring-slate-200">
-                <Inbox className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+          <CardContent className="space-y-4">
+            {/* Jadwal Hari Ini */}
+            {schedulesToday.todaySchedules.length > 0 ? (
+              <div className="space-y-2.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Hari Ini ({schedulesToday.todayDate})
+                </p>
+                {schedulesToday.todaySchedules.map((sched) => (
+                  <Link
+                    key={sched.id}
+                    href={sched.targetHref}
+                    className="group flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3.5 transition-all hover:border-sky-300 hover:shadow-xs sm:flex-row sm:items-center"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-bold text-sky-800 group-hover:underline">
+                          {sched.scheduleCode}
+                        </span>
+                        <span className="rounded bg-sky-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-sky-800">
+                          {sched.serviceRequest.serviceType}
+                        </span>
+                        <StatusBadge status={sched.status} />
+                      </div>
+                      <p className="text-sm font-semibold text-slate-900">
+                        {sched.serviceRequest.customer.fullName}
+                      </p>
+                      <p className="line-clamp-1 text-xs text-slate-600">
+                        {sched.serviceRequest.customer.address}
+                      </p>
+                    </div>
+
+                    <div className="space-y-1 text-xs sm:text-right">
+                      <p className="inline-flex items-center gap-1 font-mono font-semibold text-slate-800">
+                        <Clock className="h-3.5 w-3.5 text-sky-700" strokeWidth={1.75} />
+                        <span>
+                          {formatWibTimeRange(
+                            sched.scheduledStart,
+                            sched.scheduledEnd
+                          )}
+                        </span>
+                      </p>
+                      <p className="font-mono text-[11px] text-slate-500">
+                        {sched.vehicleFleet?.plateNumber ?? 'Tanpa armada'} •{' '}
+                        {sched.officers.map((o) => o.fullName).join(', ')}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
               </div>
-              <p className="font-heading text-sm font-semibold text-slate-800">
-                {summary.desludging.todaySchedulesCount === 0
-                  ? 'Belum ada jadwal penyedotan tercatat hari ini'
-                  : `${summary.desludging.todaySchedulesCount} jadwal penyedotan aktif hari ini`}
-              </p>
-              <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-500">
-                Rincian pengajuan, verifikasi pengawas, dan penjadwalan anti-bentrok armada/petugas dihubungkan penuh pada modul Layanan Lumpur Tinja (Fase 2).
-              </p>
-            </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-7 text-center">
+                <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-slate-400 ring-1 ring-slate-200">
+                  <Inbox className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <p className="font-heading text-sm font-semibold text-slate-800">
+                  Tidak ada jadwal penyedotan pada hari ini
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Jadwal yang ditetapkan untuk tanggal hari ini akan langsung muncul di sini.
+                </p>
+              </div>
+            )}
+
+            {/* Jadwal Terdekat Berikutnya */}
+            {schedulesToday.upcomingSchedules.length > 0 ? (
+              <div className="space-y-2 border-t border-slate-200/80 pt-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Jadwal Terdekat Berikutnya
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {schedulesToday.upcomingSchedules.slice(0, 4).map((sched) => (
+                    <Link
+                      key={sched.id}
+                      href={sched.targetHref}
+                      className="rounded-xl border border-slate-200/90 bg-slate-50/80 p-3 text-xs transition-colors hover:border-sky-300 hover:bg-white"
+                    >
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="font-mono font-semibold text-sky-800">
+                          {sched.scheduleCode}
+                        </span>
+                        <span className="rounded bg-sky-100/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-sky-900">
+                          {sched.serviceRequest.serviceType}
+                        </span>
+                      </div>
+                      <p className="mt-1 truncate font-semibold text-slate-900">
+                        {sched.serviceRequest.customer.fullName}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] text-slate-600">
+                        {formatWibTimeRange(
+                          sched.scheduledStart,
+                          sched.scheduledEnd
+                        )}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </CardContent>
         </Card>
 

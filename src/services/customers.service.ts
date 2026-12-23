@@ -875,12 +875,70 @@ export async function getCustomerDetailWithHistory(
     ...baseCustomer
   } = customer;
 
+  const scheduleIds = serviceRequestsCustomerId.flatMap((sr) =>
+    sr.desludgingSchedulesServiceRequestId.map((sc) => sc.id)
+  );
+
+  const scheduleAttachments =
+    scheduleIds.length > 0
+      ? await prisma.attachments.findMany({
+          where: {
+            entityType: 'SCHEDULE',
+            entityId: { in: scheduleIds },
+            isActive: true,
+          },
+          orderBy: { createdAt: 'desc' },
+          select: {
+            id: true,
+            entityId: true,
+            fileName: true,
+            mimeType: true,
+            fileSizeBytes: true,
+            createdAt: true,
+          },
+        })
+      : [];
+
+  const attachmentsByScheduleId = new Map<
+    string,
+    Array<{
+      id: string;
+      fileName: string;
+      mimeType: string;
+      fileSizeBytes: bigint;
+      createdAt: Date;
+      downloadUrl: string;
+    }>
+  >();
+
+  for (const att of scheduleAttachments) {
+    const list = attachmentsByScheduleId.get(att.entityId) ?? [];
+    list.push({
+      id: att.id,
+      fileName: att.fileName,
+      mimeType: att.mimeType,
+      fileSizeBytes: att.fileSizeBytes,
+      createdAt: att.createdAt,
+      downloadUrl: `/api/attachments/${att.id}`,
+    });
+    attachmentsByScheduleId.set(att.entityId, list);
+  }
+
+  const enrichedServiceRequests = serviceRequestsCustomerId.map((sr) => ({
+    ...sr,
+    desludgingSchedulesServiceRequestId:
+      sr.desludgingSchedulesServiceRequestId.map((sc) => ({
+        ...sc,
+        attachments: attachmentsByScheduleId.get(sc.id) ?? [],
+      })),
+  }));
+
   const maskedBase = formatCustomerOutput(baseCustomer, actor, isAssignedTask);
 
   return {
     ...maskedBase,
     surveys: customerSurveysCustomerId,
-    serviceRequests: serviceRequestsCustomerId,
+    serviceRequests: enrichedServiceRequests,
     complaints: complaintsCustomerId,
   };
 }

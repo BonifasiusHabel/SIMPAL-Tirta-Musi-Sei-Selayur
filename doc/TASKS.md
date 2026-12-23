@@ -130,16 +130,16 @@ Total **64 FR**, **92 endpoint API**, dan **88 test case** dibagi menjadi **10 s
   - `nextDueDate` (`FR-L2T-06`) dihitung dari `system_settings` key `l2t_periodic_months`; bila masih kosong (`MENUNGGU_VALIDASI`), biarkan `null` dan tampilkan banner info di tab Pengingat (jangan karang angka bulan!).
   - Siapkan helper offline `src/lib/offline-queue.ts` berbasis IndexedDB (`idb`) untuk simpan draf update status + foto bukti petugas saat offline, lengkap dengan `clientDraftId` (*idempotency key*), kompresi foto sisi klien, dan pengecekan sesi sebelum *flush* (jika HTTP `401`, minta masuk ulang tanpa menghapus draf lokal).
 - **Checklist FR:**
-  - [ ] FR-L2T-01 (Wajib) Pencatatan pengajuan penyedotan terhubung ke pelanggan.
-  - [ ] FR-L2T-02 (Wajib) Verifikasi pengawas (setujui/tolak beralasan/minta survei).
-  - [ ] FR-L2T-03 (Wajib) Penjadwalan armada & petugas dengan penolakan bentrok (HTTP 409).
-  - [ ] FR-L2T-04 (Wajib) Daftar tugas petugas, update status, unggah foto bukti (+ draf offline IndexedDB).
-  - [ ] FR-L2T-05 (Penting) Konfirmasi hasil oleh pengawas sebelum status `SELESAI`.
-  - [ ] FR-L2T-06 (Penting) Perhitungan `next_due_date` & daftar pengingat berbasis konfigurasi.
-  - [ ] FR-L2T-07 (Wajib) Pembedaan jenis layanan L2T2 dan L2T3 pada input & filter.
-  - [ ] FR-L2T-08 (Penting) Pembatalan / penjadwalan ulang beralasan.
-  - [ ] FR-DASH-01 (Wajib) Kartu jumlah penyedotan selesai & belum selesai di Dashboard.
-  - [ ] FR-DASH-02 (Wajib) Daftar jadwal penyedotan hari ini & terdekat di Dashboard.
+  - [x] FR-L2T-01 (Wajib) Pencatatan pengajuan penyedotan terhubung ke pelanggan.
+  - [x] FR-L2T-02 (Wajib) Verifikasi pengawas (setujui/tolak beralasan/minta survei).
+  - [x] FR-L2T-03 (Wajib) Penjadwalan armada & petugas dengan penolakan bentrok (HTTP 409).
+  - [x] FR-L2T-04 (Wajib) Daftar tugas petugas, update status, unggah foto bukti (+ draf offline IndexedDB).
+  - [x] FR-L2T-05 (Penting) Konfirmasi hasil oleh pengawas sebelum status `SELESAI`.
+  - [x] FR-L2T-06 (Penting) Perhitungan `next_due_date` & daftar pengingat berbasis konfigurasi.
+  - [x] FR-L2T-07 (Wajib) Pembedaan jenis layanan L2T2 dan L2T3 pada input & filter.
+  - [x] FR-L2T-08 (Penting) Pembatalan / penjadwalan ulang beralasan.
+  - [x] FR-DASH-01 (Wajib) Kartu jumlah penyedotan selesai & belum selesai di Dashboard.
+  - [x] FR-DASH-02 (Wajib) Daftar jadwal penyedotan hari ini & terdekat di Dashboard.
 - **Test Case Wajib Lulus (Vitest):** `TC-FR-007`, `TC-FR-008`, `TC-FR-019` s.d. `TC-FR-026`, `TC-BR-002` s.d. `TC-BR-005`, `TC-NFR-011`.
 
 ---

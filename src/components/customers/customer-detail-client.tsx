@@ -101,6 +101,12 @@ export interface CustomerServiceRequestHistoryItem {
     volumeLiter: number | null;
     nextDueDate: string | null;
     vehicleFleetRel?: { id: string; code: string; plateNumber: string } | null;
+    attachments?: Array<{
+      id: string;
+      fileName: string;
+      mimeType: string;
+      downloadUrl: string;
+    }>;
   }>;
 }
 
@@ -611,10 +617,16 @@ export function CustomerDetailClient({
                     {customer.serviceRequests.map((sr) => {
                       const latestSched =
                         sr.desludgingSchedulesServiceRequestId[0];
+                      const evidenceList = latestSched?.attachments ?? [];
                       return (
                         <TableRow key={sr.id}>
                           <TableCell className="font-mono text-xs font-semibold text-slate-900">
-                            {sr.requestCode}
+                            <Link
+                              href={`/layanan-lumpur-tinja/${sr.id}`}
+                              className="text-sky-700 underline-offset-4 hover:underline"
+                            >
+                              {sr.requestCode}
+                            </Link>
                           </TableCell>
                           <TableCell>
                             <span className="rounded bg-sky-50 px-2 py-0.5 font-mono text-xs font-semibold text-sky-800">
@@ -632,13 +644,37 @@ export function CustomerDetailClient({
                           </TableCell>
                           <TableCell className="text-xs text-slate-600">
                             {latestSched ? (
-                              <div>
-                                <p className="font-mono font-semibold text-slate-800">
-                                  {latestSched.scheduleCode}
-                                </p>
+                              <div className="space-y-1">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="font-mono font-semibold text-slate-800">
+                                    {latestSched.scheduleCode}
+                                  </span>
+                                  <StatusBadge status={latestSched.status} />
+                                </div>
                                 <p className="font-mono text-[11px]">
                                   {formatWibDateTime(latestSched.scheduledStart)}
                                 </p>
+                                {evidenceList.length > 0 ? (
+                                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                                    {evidenceList.map((att) => (
+                                      <a
+                                        key={att.id}
+                                        href={att.downloadUrl}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex items-center gap-1 rounded border border-sky-200 bg-sky-50/80 px-1.5 py-0.5 font-mono text-[11px] font-medium text-sky-800 hover:bg-sky-100"
+                                      >
+                                        <FileText
+                                          className="h-3 w-3 shrink-0"
+                                          strokeWidth={1.75}
+                                        />
+                                        <span className="max-w-[140px] truncate">
+                                          {att.fileName}
+                                        </span>
+                                      </a>
+                                    ))}
+                                  </div>
+                                ) : null}
                               </div>
                             ) : (
                               <span>Belum dijadwalkan</span>
