@@ -164,13 +164,13 @@ Total **64 FR**, **92 endpoint API**, dan **88 test case** dibagi menjadi **10 s
   - Nomor kwitansi (`receipt_number`) wajib di-generate secara atomik di dalam `prisma.$transaction` agar tidak pernah ganda saat request bersamaan.
   - Halaman cetak kwitansi wajib menampilkan label `CONTOH - MENUNGGU VALIDASI` sebelum format resmi diterima, dan menandai **`SALINAN`** bila `reprintCount > 0`.
 - **Checklist FR:**
-  - [ ] FR-LPK-01 (Wajib) Pencatatan pembuangan limbah pihak ketiga.
-  - [ ] FR-LPK-02 (Wajib) Hitung bayar otomatis dari `tariff_configs` (`BigInt`), petugas pencatat tidak dapat mengubah tarif.
-  - [ ] FR-LPK-03 (Wajib) Penerbitan & cetak kwitansi bernomor urut (`@media print`) dengan tanda `SALINAN` saat cetak ulang.
-  - [ ] FR-LPK-04 (Penting) Pembatalan transaksi & kwitansi beralasan dengan persetujuan pengawas (`cancelApprovedBy`), tidak masuk rekap.
-  - [ ] FR-LPK-05 (Wajib) Rekap penerimaan harian & laporan bulanan menurut perusahaan dan jenis limbah.
-  - [ ] FR-LPK-06 (Penting) Data referensi perusahaan pihak ketiga dan kendaraannya.
-  - [ ] FR-DASH-04 (Penting) Kartu jumlah, volume, dan penerimaan kwitansi pihak ketiga di Dashboard.
+  - [x] FR-LPK-01 (Wajib) Pencatatan pembuangan limbah pihak ketiga.
+  - [x] FR-LPK-02 (Wajib) Hitung bayar otomatis dari `tariff_configs` (`BigInt`), petugas pencatat tidak dapat mengubah tarif.
+  - [x] FR-LPK-03 (Wajib) Penerbitan & cetak kwitansi bernomor urut (`@media print`) dengan tanda `SALINAN` saat cetak ulang.
+  - [x] FR-LPK-04 (Penting) Pembatalan transaksi & kwitansi beralasan dengan persetujuan pengawas (`cancelApprovedBy`), tidak masuk rekap.
+  - [x] FR-LPK-05 (Wajib) Rekap penerimaan harian & laporan bulanan menurut perusahaan dan jenis limbah.
+  - [x] FR-LPK-06 (Penting) Data referensi perusahaan pihak ketiga dan kendaraannya.
+  - [x] FR-DASH-04 (Penting) Kartu jumlah, volume, dan penerimaan kwitansi pihak ketiga di Dashboard.
 - **Test Case Wajib Lulus (Vitest):** `TC-FR-010`, `TC-FR-027` s.d. `TC-FR-032`, `TC-BR-006`, `TC-BR-007`, `TC-NFR-011`.
 
 ---

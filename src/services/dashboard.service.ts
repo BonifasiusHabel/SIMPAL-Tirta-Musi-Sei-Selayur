@@ -106,7 +106,10 @@ export async function getDashboardSummary(
     overdueComplaints,
     openComplaintPriorities,
     disposalAgg,
+    disposalUnpaidCount,
+    disposalAwaitingValidationCount,
     receiptAgg,
+    activeThirdPartyTariffCount,
     activeAssetsCount,
     openAssetFaultsCount,
     activeScadaPointsCount,
@@ -211,13 +214,34 @@ export async function getDashboardSummary(
       _count: { _all: true },
       _sum: { volumeLiter: true },
     }),
+    prisma.wasteDisposals.count({
+      where: {
+        ...disposalWhereBase,
+        receiptsWasteDisposalId: {
+          none: { status: 'AKTIF' },
+        },
+      },
+    }),
+    prisma.wasteDisposals.count({
+      where: {
+        ...disposalWhereBase,
+        totalAmount: null,
+      },
+    }),
     prisma.receipts.aggregate({
       where: {
         status: 'AKTIF',
-        ...(dateFilter ? { issuedAt: dateFilter } : {}),
+        wasteDisposalRel: disposalWhereBase,
       },
       _count: { _all: true },
       _sum: { totalAmount: true },
+    }),
+    prisma.tariffConfigs.count({
+      where: {
+        serviceType: 'PIHAK_KETIGA',
+        status: 'AKTIF',
+        baseAmount: { not: null },
+      },
     }),
     prisma.assets.count({ where: { isActive: true } }),
     prisma.assetMaintenanceLogs.count({
@@ -290,6 +314,10 @@ export async function getDashboardSummary(
       totalVolumeLiter: disposalAgg._sum.volumeLiter ?? 0,
       activeReceiptCount: receiptAgg._count._all,
       totalRevenueAmount: receiptAgg._sum.totalAmount ?? BigInt(0),
+      unpaidCount: disposalUnpaidCount,
+      awaitingValidationCount: disposalAwaitingValidationCount,
+      tariffStatus:
+        activeThirdPartyTariffCount > 0 ? 'AKTIF' : 'MENUNGGU_VALIDASI',
     },
     assetsScada: {
       activeAssetsCount,

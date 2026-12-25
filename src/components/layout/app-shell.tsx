@@ -211,16 +211,16 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen bg-[#F1F5F9]">
+    <div className="min-h-screen bg-[#F1F5F9] print:min-h-0 print:bg-white">
       {/* Fixed Dark-Navy Desktop Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-64 lg:flex-col">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-64 lg:flex-col print:!hidden">
         {renderSidebarNavigation()}
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex min-h-screen flex-col lg:pl-64">
+      <div className="flex min-h-screen flex-col lg:pl-64 print:min-h-0 print:pl-0">
         {/* Sticky Top Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200/90 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200/90 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8 print:hidden">
           <div className="flex items-center gap-3">
             {/* Mobile Slide-Over Drawer Trigger */}
             <Sheet open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
@@ -275,7 +275,7 @@ export function AppShell({
         </header>
 
         {/* Workspace Canvas */}
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-10">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-10 print:max-w-none print:p-0">
           {children}
         </main>
       </div>
@@ -283,7 +283,7 @@ export function AppShell({
       {/* Mobile Bottom Navigation Bar (<1024px) */}
       <nav
         aria-label="Navigasi bawah mobile"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-2 py-1 backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-2 py-1 backdrop-blur lg:hidden print:hidden"
       >
         <div className="mx-auto flex max-w-md items-center justify-around">
           {mobileBottomItems.map((item) => {

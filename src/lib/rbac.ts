@@ -134,7 +134,7 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     iconName: 'Factory',
     group: 'OPERASIONAL',
     allowedRoles: ['ADMIN', 'OPERATOR', 'CS', 'PENGAWAS', 'PIMPINAN'],
-    availableInCurrentPhase: false,
+    availableInCurrentPhase: true,
   },
   {
     href: '/survei',

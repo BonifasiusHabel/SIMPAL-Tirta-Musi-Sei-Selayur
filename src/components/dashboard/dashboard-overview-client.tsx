@@ -80,6 +80,9 @@ export interface DashboardSummaryData {
     totalVolumeLiter: number;
     activeReceiptCount: number;
     totalRevenueAmount: number | string;
+    unpaidCount?: number;
+    awaitingValidationCount?: number;
+    tariffStatus?: 'AKTIF' | 'MENUNGGU_VALIDASI';
   };
   assetsScada: {
     activeAssetsCount: number;
@@ -405,10 +408,22 @@ export function DashboardOverviewClient({
         <StatCard
           label="Pembuangan Limbah PTK"
           value={summary.wasteDisposals.transactionCount}
-          subtitle={formatRupiah(summary.wasteDisposals.totalRevenueAmount)}
+          subtitle={`${Number(
+            summary.wasteDisposals.totalVolumeLiter
+          ).toLocaleString('id-ID')} L • ${formatRupiah(
+            summary.wasteDisposals.totalRevenueAmount
+          )}`}
           icon={Factory}
           tone="primary"
           isLoading={isRefreshing}
+          badge={
+            <span className="font-mono text-[11px] text-slate-500">
+              {summary.wasteDisposals.activeReceiptCount} kwitansi sah
+              {summary.wasteDisposals.tariffStatus === 'MENUNGGU_VALIDASI'
+                ? ' • MENUNGGU_VALIDASI'
+                : ''}
+            </span>
+          }
         />
       </div>
 
