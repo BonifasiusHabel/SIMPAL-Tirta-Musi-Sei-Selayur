@@ -105,6 +105,8 @@ export async function getDashboardSummary(
     openComplaints,
     overdueComplaints,
     openComplaintPriorities,
+    openComplaintCategories,
+    complaintCategoriesRef,
     disposalAgg,
     disposalUnpaidCount,
     disposalAwaitingValidationCount,
@@ -209,6 +211,19 @@ export async function getDashboardSummary(
       where: { ...complaintWhereBase, status: { not: 'SELESAI' } },
       _count: { _all: true },
     }),
+    prisma.complaints.groupBy({
+      by: ['complaintCategoryId'],
+      where: { ...complaintWhereBase, status: { not: 'SELESAI' } },
+      _count: { _all: true },
+    }),
+    prisma.complaintCategories.findMany({
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        slaHours: true,
+      },
+    }),
     prisma.wasteDisposals.aggregate({
       where: disposalWhereBase,
       _count: { _all: true },
@@ -282,6 +297,27 @@ export async function getDashboardSummary(
     }
   }
 
+  const categoryRefMap = new Map(
+    complaintCategoriesRef.map((cat) => [cat.id, cat])
+  );
+  const byCategory = openComplaintCategories
+    .map((row) => {
+      const cat = row.complaintCategoryId
+        ? categoryRefMap.get(row.complaintCategoryId)
+        : null;
+      return {
+        categoryId: row.complaintCategoryId,
+        categoryCode: cat?.code ?? 'TANPA_KATEGORI',
+        categoryName: cat?.name ?? 'Tanpa Kategori',
+        slaHours: cat?.slaHours ?? null,
+        openCount: row._count._all,
+      };
+    })
+    .sort((a, b) => b.openCount - a.openCount);
+  const hasConfiguredSla = complaintCategoriesRef.some(
+    (c) => c.slaHours !== null && c.slaHours > 0
+  );
+
   return {
     period: {
       dateFrom: range.dateFrom || null,
@@ -307,7 +343,9 @@ export async function getDashboardSummary(
     complaints: {
       openCount: openComplaints,
       overdueCount: overdueComplaints,
+      slaConfigStatus: hasConfiguredSla ? 'AKTIF' : 'MENUNGGU_VALIDASI',
       byPriority,
+      byCategory,
     },
     wasteDisposals: {
       transactionCount: disposalAgg._count._all,
@@ -384,6 +422,16 @@ export async function getDashboardTrends(range: DashboardDateRange) {
   if (range.dateFrom && range.dateTo) {
     startDate = new Date(`${range.dateFrom}T00:00:00.000+07:00`);
     endDate = new Date(`${range.dateTo}T23:59:59.999+07:00`);
+  } else if (range.dateFrom) {
+    startDate = new Date(`${range.dateFrom}T00:00:00.000+07:00`);
+    endDate = now;
+  } else if (range.dateTo) {
+    endDate = new Date(`${range.dateTo}T23:59:59.999+07:00`);
+    const d = new Date(endDate);
+    d.setMonth(d.getMonth() - 5);
+    d.setDate(1);
+    d.setHours(0, 0, 0, 0);
+    startDate = d;
   } else {
     endDate = now;
     const d = new Date(now);
@@ -409,12 +457,25 @@ export async function getDashboardTrends(range: DashboardDateRange) {
       cursor.setDate(cursor.getDate() + 1);
     }
   } else {
-    const cursor = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
-    const limit = new Date(endDate.getFullYear(), endDate.getMonth(), 1);
-    while (cursor.getTime() <= limit.getTime() && bucketKeys.length < 24) {
-      const ym = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`;
+    const [startY, startM] = toWibYearMonth(startDate)
+      .split('-')
+      .map((n) => Number.parseInt(n, 10));
+    const [endY, endM] = toWibYearMonth(endDate)
+      .split('-')
+      .map((n) => Number.parseInt(n, 10));
+    let curY = startY;
+    let curM = startM;
+    while (
+      (curY < endY || (curY === endY && curM <= endM)) &&
+      bucketKeys.length < 24
+    ) {
+      const ym = `${curY}-${String(curM).padStart(2, '0')}`;
       bucketKeys.push(ym);
-      cursor.setMonth(cursor.getMonth() + 1);
+      curM += 1;
+      if (curM > 12) {
+        curM = 1;
+        curY += 1;
+      }
     }
   }
 
@@ -497,13 +558,34 @@ export async function getDashboardTrends(range: DashboardDateRange) {
       item.wasteDisposalsCount > 0
   );
 
+  const resolvedDateFrom = range.dateFrom || toWibIsoDay(startDate);
+  const resolvedDateTo = range.dateTo || toWibIsoDay(endDate);
+  const drilldownQs = `?dateFrom=${encodeURIComponent(
+    resolvedDateFrom
+  )}&dateTo=${encodeURIComponent(resolvedDateTo)}`;
+
+  const totals = series.reduce(
+    (acc, item) => ({
+      desludgingCount: acc.desludgingCount + item.desludgingCount,
+      complaintsCount: acc.complaintsCount + item.complaintsCount,
+      wasteDisposalsCount: acc.wasteDisposalsCount + item.wasteDisposalsCount,
+    }),
+    { desludgingCount: 0, complaintsCount: 0, wasteDisposalsCount: 0 }
+  );
+
   return {
     period: {
-      dateFrom: range.dateFrom || toWibIsoDay(startDate),
-      dateTo: range.dateTo || toWibIsoDay(endDate),
+      dateFrom: resolvedDateFrom,
+      dateTo: resolvedDateTo,
       granularity,
     },
     hasOperationalData,
+    totals,
+    drilldownLinks: {
+      desludging: `/layanan-lumpur-tinja${drilldownQs}`,
+      complaints: `/keluhan${drilldownQs}`,
+      wasteDisposals: `/limbah-pihak-ketiga${drilldownQs}`,
+    },
     series,
   };
 }

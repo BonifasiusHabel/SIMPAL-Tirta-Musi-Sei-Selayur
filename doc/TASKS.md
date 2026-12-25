@@ -214,14 +214,14 @@ Total **64 FR**, **92 endpoint API**, dan **88 test case** dibagi menjadi **10 s
   - `dueAt` dihitung otomatis dari `complaint_categories.sla_hours`; bila `sla_hours` masih `null` (`MENUNGGU_VALIDASI`), biarkan `dueAt = null` dan jangan mengarang batas jam SLA.
   - Tiket tidak boleh langsung diubah ke `SELESAI` lewat `/actions`; wajib melalui endpoint `/close` oleh `CS` atau `PENGAWAS` (`BR-09`).
 - **Checklist FR:**
-  - [ ] FR-KLH-01 (Wajib) Pencatatan tiket keluhan terhubung ke pelanggan (kanal, kategori, isi).
-  - [ ] FR-KLH-02 (Wajib) Penetapan prioritas, penugasan petugas/unit, dan notifikasi otomatis.
-  - [ ] FR-KLH-03 (Wajib) Pembaruan status penanganan, catatan tindakan berurutan, dan foto penyelesaian.
-  - [ ] FR-KLH-04 (Penting) Konfirmasi tutup tiket & buka kembali tiket beralasan pada riwayat tiket sama.
-  - [ ] FR-KLH-05 (Penting) Hitung waktu penyelesaian & tandai tiket melewati `dueAt` (berbasis `sla_hours`).
-  - [ ] FR-KLH-06 (Pelengkap) Integrasi kategori keluhan dari data referensi admin.
-  - [ ] FR-DASH-03 (Wajib) Kartu jumlah keluhan terbuka menurut kategori & prioritas di Dashboard.
-  - [ ] FR-DASH-06 (Pelengkap) Grafik tren layanan, keluhan, dan pembuangan pihak ketiga di Dashboard.
+  - [x] FR-KLH-01 (Wajib) Pencatatan tiket keluhan terhubung ke pelanggan (kanal, kategori, isi).
+  - [x] FR-KLH-02 (Wajib) Penetapan prioritas, penugasan petugas/unit, dan notifikasi otomatis.
+  - [x] FR-KLH-03 (Wajib) Pembaruan status penanganan, catatan tindakan berurutan, dan foto penyelesaian.
+  - [x] FR-KLH-04 (Penting) Konfirmasi tutup tiket & buka kembali tiket beralasan pada riwayat tiket sama.
+  - [x] FR-KLH-05 (Penting) Hitung waktu penyelesaian & tandai tiket melewati `dueAt` (berbasis `sla_hours`).
+  - [x] FR-KLH-06 (Pelengkap) Integrasi kategori keluhan dari data referensi admin.
+  - [x] FR-DASH-03 (Wajib) Kartu jumlah keluhan terbuka menurut kategori & prioritas di Dashboard.
+  - [x] FR-DASH-06 (Pelengkap) Grafik tren layanan, keluhan, dan pembuangan pihak ketiga di Dashboard.
 - **Test Case Wajib Lulus (Vitest):** `TC-FR-009`, `TC-FR-012`, `TC-FR-039` s.d. `TC-FR-044`, `TC-BR-009`.
 
 ---

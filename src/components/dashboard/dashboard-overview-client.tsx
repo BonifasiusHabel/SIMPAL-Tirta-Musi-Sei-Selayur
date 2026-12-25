@@ -68,12 +68,20 @@ export interface DashboardSummaryData {
   complaints: {
     openCount: number;
     overdueCount: number;
+    slaConfigStatus?: 'AKTIF' | 'MENUNGGU_VALIDASI';
     byPriority: {
       RENDAH: number;
       SEDANG: number;
       TINGGI: number;
       DARURAT: number;
     };
+    byCategory?: Array<{
+      categoryId: string | null;
+      categoryCode: string;
+      categoryName: string;
+      slaHours: number | null;
+      openCount: number;
+    }>;
   };
   wasteDisposals: {
     transactionCount: number;
@@ -112,6 +120,16 @@ export interface DashboardTrendsData {
     granularity: 'DAILY' | 'MONTHLY';
   };
   hasOperationalData: boolean;
+  totals?: {
+    desludgingCount: number;
+    complaintsCount: number;
+    wasteDisposalsCount: number;
+  };
+  drilldownLinks?: {
+    desludging: string;
+    complaints: string;
+    wasteDisposals: string;
+  };
   series: Array<{
     periodKey: string;
     label: string;
@@ -404,6 +422,12 @@ export function DashboardOverviewClient({
           icon={MessageSquareWarning}
           tone={summary.complaints.openCount > 0 ? 'amber' : 'slate'}
           isLoading={isRefreshing}
+          badge={
+            <span className="font-mono text-[11px] text-slate-500">
+              Darurat: {summary.complaints.byPriority.DARURAT} • Tinggi:{' '}
+              {summary.complaints.byPriority.TINGGI}
+            </span>
+          }
         />
         <StatCard
           label="Pembuangan Limbah PTK"
@@ -629,7 +653,168 @@ export function DashboardOverviewClient({
         </Card>
       </div>
 
-      {/* Trends Chart Frame (PENGAWAS, PIMPINAN, ADMIN) */}
+      {/* FR-DASH-03: Kartu Rincian Keluhan Pelanggan Terbuka Menurut Kategori & Prioritas */}
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <MessageSquareWarning
+                  className="h-5 w-5 text-amber-600"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>Keluhan Pelanggan Terbuka Menurut Prioritas &amp; Kategori</span>
+              </CardTitle>
+              <CardDescription className="mt-1">
+                Sebaran tiket keluhan aktif yang belum ditutup beserta pemantauan
+                keterlambatan tenggat SLA.
+              </CardDescription>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {summary.complaints.slaConfigStatus === 'MENUNGGU_VALIDASI' ? (
+                <StatusBadge
+                  status="MENUNGGU_VALIDASI"
+                  label="SLA: MENUNGGU_VALIDASI"
+                  mono
+                />
+              ) : null}
+              {user.roleCode !== 'SURVEYOR' ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/keluhan">
+                    <span>Buka Modul Keluhan</span>
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  </Link>
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="grid gap-4 lg:grid-cols-12">
+          {/* Sebaran Menurut Prioritas */}
+          <div className="space-y-2.5 lg:col-span-5">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Menurut Tingkat Prioritas
+              </p>
+              {summary.complaints.overdueCount > 0 &&
+              user.roleCode !== 'SURVEYOR' ? (
+                <Link
+                  href="/keluhan?status=MELEWATI_BATAS"
+                  className="font-mono text-xs font-semibold text-rose-700 underline-offset-4 hover:underline"
+                >
+                  {summary.complaints.overdueCount} Melewati SLA
+                </Link>
+              ) : null}
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              {(
+                [
+                  { key: 'DARURAT', label: 'Darurat' },
+                  { key: 'TINGGI', label: 'Tinggi' },
+                  { key: 'SEDANG', label: 'Sedang' },
+                  { key: 'RENDAH', label: 'Rendah' },
+                ] as const
+              ).map((prio) => {
+                const count = summary.complaints.byPriority[prio.key] ?? 0;
+                const href = `/keluhan?status=BELUM_SELESAI&priority=${prio.key}`;
+                const content = (
+                  <>
+                    <div className="flex items-center justify-between gap-1.5">
+                      <StatusBadge status={prio.key} mono />
+                      <span className="font-mono text-lg font-bold tabular-nums text-slate-900">
+                        {count}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-slate-500">
+                      Tiket terbuka {prio.label.toLowerCase()}
+                    </p>
+                  </>
+                );
+                return user.roleCode !== 'SURVEYOR' ? (
+                  <Link
+                    key={prio.key}
+                    href={href}
+                    className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 transition-colors hover:border-sky-300 hover:bg-white"
+                  >
+                    {content}
+                  </Link>
+                ) : (
+                  <div
+                    key={prio.key}
+                    className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3"
+                  >
+                    {content}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Sebaran Menurut Kategori Keluhan */}
+          <div className="space-y-2.5 lg:col-span-7">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Menurut Kategori Keluhan
+            </p>
+            {summary.complaints.byCategory &&
+            summary.complaints.byCategory.length > 0 ? (
+              <div className="grid gap-2 sm:grid-cols-2">
+                {summary.complaints.byCategory.map((cat) => {
+                  const targetHref = cat.categoryId
+                    ? `/keluhan?status=BELUM_SELESAI&complaintCategoryId=${cat.categoryId}`
+                    : '/keluhan?status=BELUM_SELESAI';
+                  const inner = (
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-slate-900">
+                          {cat.categoryName}
+                        </p>
+                        <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                          {cat.categoryCode} •{' '}
+                          {cat.slaHours !== null
+                            ? `SLA ${cat.slaHours}j`
+                            : 'SLA MENUNGGU_VALIDASI'}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-lg bg-amber-50 px-2.5 py-1 font-mono text-sm font-bold tabular-nums text-amber-900 ring-1 ring-amber-200/80">
+                        {cat.openCount}
+                      </span>
+                    </div>
+                  );
+                  return user.roleCode !== 'SURVEYOR' ? (
+                    <Link
+                      key={cat.categoryId ?? 'uncategorized'}
+                      href={targetHref}
+                      className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 transition-colors hover:border-sky-300 hover:bg-white"
+                    >
+                      {inner}
+                    </Link>
+                  ) : (
+                    <div
+                      key={cat.categoryId ?? 'uncategorized'}
+                      className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3"
+                    >
+                      {inner}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-7 text-center">
+                <p className="font-heading text-xs font-semibold text-slate-700">
+                  Tidak ada keluhan pelanggan terbuka pada periode ini
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  Sebaran kategori akan otomatis tampil saat terdapat tiket
+                  keluhan berstatus terbuka.
+                </p>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Trends Chart Frame (PENGAWAS, PIMPINAN, ADMIN) — FR-DASH-06 */}
       {canViewTrends && trends ? (
         <Card>
           <CardHeader>
@@ -659,7 +844,85 @@ export function DashboardOverviewClient({
               />
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            {/* Ringkasan Angka Periode & Tautan Penelusuran Rincian (FR-DASH-06) */}
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Link
+                href={
+                  trends.drilldownLinks?.desludging ??
+                  `/layanan-lumpur-tinja?dateFrom=${trends.period.dateFrom}&dateTo=${trends.period.dateTo}`
+                }
+                className="group flex items-center justify-between rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 transition-colors hover:border-sky-300 hover:bg-white"
+              >
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Penyedotan L2T
+                  </p>
+                  <p className="mt-0.5 font-mono text-xl font-bold tabular-nums text-sky-800">
+                    {trends.totals?.desludgingCount ??
+                      trends.series.reduce(
+                        (sum, s) => sum + s.desludgingCount,
+                        0
+                      )}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 group-hover:underline">
+                  <span>Rincian</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </span>
+              </Link>
+
+              <Link
+                href={
+                  trends.drilldownLinks?.complaints ??
+                  `/keluhan?dateFrom=${trends.period.dateFrom}&dateTo=${trends.period.dateTo}`
+                }
+                className="group flex items-center justify-between rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 transition-colors hover:border-amber-300 hover:bg-white"
+              >
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Keluhan Pelanggan
+                  </p>
+                  <p className="mt-0.5 font-mono text-xl font-bold tabular-nums text-amber-700">
+                    {trends.totals?.complaintsCount ??
+                      trends.series.reduce(
+                        (sum, s) => sum + s.complaintsCount,
+                        0
+                      )}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 group-hover:underline">
+                  <span>Rincian</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </span>
+              </Link>
+
+              <Link
+                href={
+                  trends.drilldownLinks?.wasteDisposals ??
+                  `/limbah-pihak-ketiga?dateFrom=${trends.period.dateFrom}&dateTo=${trends.period.dateTo}`
+                }
+                className="group flex items-center justify-between rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 transition-colors hover:border-teal-300 hover:bg-white"
+              >
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Pembuangan PTK
+                  </p>
+                  <p className="mt-0.5 font-mono text-xl font-bold tabular-nums text-teal-800">
+                    {trends.totals?.wasteDisposalsCount ??
+                      trends.series.reduce(
+                        (sum, s) => sum + s.wasteDisposalsCount,
+                        0
+                      )}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 group-hover:underline">
+                  <span>Rincian</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </span>
+              </Link>
+            </div>
+
             {trends.hasOperationalData ? (
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">

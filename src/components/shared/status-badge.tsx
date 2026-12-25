@@ -66,6 +66,7 @@ const STATUS_GROUP_MAP: Record<string, StatusGroup> = {
   PELANGGAN: 'success',
   CREATE: 'success',
   KONFIRMASI: 'success',
+  DALAM_BATAS: 'success',
 
   // 5. Bahaya / Batal / Gangguan
   BATAL: 'danger',
@@ -75,6 +76,7 @@ const STATUS_GROUP_MAP: Record<string, StatusGroup> = {
   GANGGUAN: 'danger',
   RUSAK: 'danger',
   DI_LUAR_BATAS: 'danger',
+  MELEWATI_BATAS: 'danger',
   HILANG: 'danger',
   TIDAK_VALID: 'danger',
   GAGAL: 'danger',

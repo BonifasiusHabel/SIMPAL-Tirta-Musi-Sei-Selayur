@@ -719,7 +719,16 @@ export function CustomerDetailClient({
                     {customer.complaints.map((cp) => (
                       <TableRow key={cp.id}>
                         <TableCell className="font-mono text-xs font-semibold text-slate-900">
-                          {cp.ticketCode}
+                          {userRole !== 'SURVEYOR' ? (
+                            <Link
+                              href={`/keluhan/${cp.id}`}
+                              className="text-sky-700 underline-offset-4 hover:underline"
+                            >
+                              {cp.ticketCode}
+                            </Link>
+                          ) : (
+                            cp.ticketCode
+                          )}
                         </TableCell>
                         <TableCell className="text-xs">
                           <p className="font-semibold text-slate-900">

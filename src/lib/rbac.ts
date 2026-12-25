@@ -153,7 +153,7 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     iconName: 'MessageSquareWarning',
     group: 'OPERASIONAL',
     allowedRoles: ['ADMIN', 'OPERATOR', 'PETUGAS_L2T', 'CS', 'PENGAWAS', 'PIMPINAN'],
-    availableInCurrentPhase: false,
+    availableInCurrentPhase: true,
     mobilePriorityFor: ['PETUGAS_L2T', 'CS'],
   },
   {
