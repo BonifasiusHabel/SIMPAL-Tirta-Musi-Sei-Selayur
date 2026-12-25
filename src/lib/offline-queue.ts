@@ -43,6 +43,10 @@ export interface OfflineFieldDraft {
   method: 'POST' | 'PATCH';
   payload: Record<string, unknown>;
   photos: OfflinePhotoBlobItem[];
+  /**
+   * ID entitas di server setelah pembuatan berhasil (dipakai untuk mengikat foto pada POST /api/surveys baru).
+   */
+  serverEntityId?: string;
   syncStatus: OfflineSyncStatus;
   lastError: string | null;
   createdAt: string;
@@ -377,120 +381,183 @@ export async function flushOfflineQueue(options?: {
     await db.put(OFFLINE_STORE_NAME, workingDraft);
 
     try {
-      // 2a. Unggah foto yang belum memiliki uploadedAttachmentId satu per satu
       const updatedPhotos = [...workingDraft.photos];
       let hitAuthExpired = false;
+      let resolvedServerEntityId =
+        workingDraft.serverEntityId ?? workingDraft.targetEntityId;
 
-      for (let i = 0; i < updatedPhotos.length; i += 1) {
-        const photo = updatedPhotos[i];
-        if (photo.uploadedAttachmentId) {
-          continue;
+      const uploadPendingPhotos = async (targetEntityIdForPhotos: string) => {
+        for (let i = 0; i < updatedPhotos.length; i += 1) {
+          const photo = updatedPhotos[i];
+          if (photo.uploadedAttachmentId) {
+            continue;
+          }
+
+          const effectiveEntityId = targetEntityIdForPhotos || photo.entityId;
+          const formData = new FormData();
+          const resolvedBlob =
+            photo.bytes instanceof ArrayBuffer
+              ? new Blob([photo.bytes], { type: photo.mimeType })
+              : photo.blob instanceof Blob
+                ? photo.blob
+                : new Blob([], { type: photo.mimeType });
+          const fileObj = new File([resolvedBlob], photo.fileName, {
+            type: photo.mimeType,
+          });
+          formData.set('file', fileObj);
+          formData.set('entityType', photo.entityType);
+          formData.set('entityId', effectiveEntityId);
+
+          const uploadRes = await fetchFn('/api/attachments', {
+            method: 'POST',
+            body: formData,
+          });
+
+          if (uploadRes.status === 401) {
+            hitAuthExpired = true;
+            break;
+          }
+
+          if (!uploadRes.ok) {
+            const errPayload = (await uploadRes.json().catch(() => ({}))) as {
+              message?: string;
+            };
+            throw new Error(
+              errPayload.message ?? `Gagal mengunggah lampiran ${photo.fileName}.`
+            );
+          }
+
+          const uploadJson = (await uploadRes.json()) as {
+            data?: { id?: string };
+          };
+          updatedPhotos[i] = {
+            ...photo,
+            entityId: effectiveEntityId,
+            uploadedAttachmentId: uploadJson.data?.id ?? 'UPLOADED',
+          };
+
+          // Simpan progres parsial lampiran ke IndexedDB agar retry berikutnya tidak menggandakan file
+          workingDraft = {
+            ...workingDraft,
+            photos: updatedPhotos,
+            updatedAt: new Date().toISOString(),
+          };
+          await db.put(OFFLINE_STORE_NAME, workingDraft);
+        }
+      };
+
+      const sendMainEntityMutation = async (): Promise<boolean> => {
+        const entityRes = await fetchFn(workingDraft.endpoint, {
+          method: workingDraft.method,
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            ...workingDraft.payload,
+            clientDraftId: workingDraft.clientDraftId,
+          }),
+        });
+
+        if (entityRes.status === 401) {
+          await db.put(OFFLINE_STORE_NAME, {
+            ...workingDraft,
+            photos: updatedPhotos,
+            syncStatus: 'PERLU_MASUK_ULANG',
+            lastError:
+              'Sesi berakhir sebelum pembaruan tersimpan. Masuk ulang untuk melanjutkan.',
+            updatedAt: new Date().toISOString(),
+          });
+          return false;
         }
 
-        const formData = new FormData();
-        const resolvedBlob =
-          photo.bytes instanceof ArrayBuffer
-            ? new Blob([photo.bytes], { type: photo.mimeType })
-            : photo.blob instanceof Blob
-              ? photo.blob
-              : new Blob([], { type: photo.mimeType });
-        const fileObj = new File([resolvedBlob], photo.fileName, {
-          type: photo.mimeType,
-        });
-        formData.set('file', fileObj);
-        formData.set('entityType', photo.entityType);
-        formData.set('entityId', photo.entityId);
-
-        const uploadRes = await fetchFn('/api/attachments', {
-          method: 'POST',
-          body: formData,
-        });
-
-        if (uploadRes.status === 401) {
-          hitAuthExpired = true;
-          break;
-        }
-
-        if (!uploadRes.ok) {
-          const errPayload = (await uploadRes.json().catch(() => ({}))) as {
+        if (!entityRes.ok) {
+          const errJson = (await entityRes.json().catch(() => ({}))) as {
             message?: string;
           };
           throw new Error(
-            errPayload.message ?? `Gagal mengunggah lampiran ${photo.fileName}.`
+            errJson.message ?? 'Gagal menyinkronkan pembaruan ke server.'
           );
         }
 
-        const uploadJson = (await uploadRes.json()) as {
+        const entityJson = (await entityRes.json().catch(() => ({}))) as {
           data?: { id?: string };
         };
-        updatedPhotos[i] = {
-          ...photo,
-          uploadedAttachmentId: uploadJson.data?.id ?? 'UPLOADED',
-        };
+        if (entityJson.data?.id) {
+          resolvedServerEntityId = entityJson.data.id;
+          workingDraft = {
+            ...workingDraft,
+            serverEntityId: resolvedServerEntityId,
+            updatedAt: new Date().toISOString(),
+          };
+          await db.put(OFFLINE_STORE_NAME, workingDraft);
+        }
 
-        // Simpan progres parsial lampiran ke IndexedDB agar retry berikutnya tidak menggandakan file
-        workingDraft = {
-          ...workingDraft,
-          photos: updatedPhotos,
-          updatedAt: new Date().toISOString(),
-        };
-        await db.put(OFFLINE_STORE_NAME, workingDraft);
-      }
+        return true;
+      };
 
-      if (hitAuthExpired) {
-        await db.put(OFFLINE_STORE_NAME, {
-          ...workingDraft,
-          photos: updatedPhotos,
-          syncStatus: 'PERLU_MASUK_ULANG',
-          lastError:
-            'Sesi berakhir saat mengunggah foto. Masuk ulang untuk melanjutkan pengiriman.',
-          updatedAt: new Date().toISOString(),
-        });
-        const rem = await db.count(OFFLINE_STORE_NAME);
-        return {
-          status: 'AUTH_REQUIRED',
-          syncedCount,
-          failedCount,
-          remainingCount: rem,
-        };
-      }
+      if (workingDraft.method === 'POST') {
+        // Entitas baru (mis. POST /api/surveys): buat/sinkronkan entitas secara idempoten (clientDraftId) lebih dulu
+        // untuk mendapatkan UUID server, lalu unggah seluruh foto ke entityId tersebut.
+        const okEntity = await sendMainEntityMutation();
+        if (!okEntity) {
+          const rem = await db.count(OFFLINE_STORE_NAME);
+          return {
+            status: 'AUTH_REQUIRED',
+            syncedCount,
+            failedCount,
+            remainingCount: rem,
+          };
+        }
 
-      // 2b. Kirim/perbarui entitas utama dengan clientDraftId
-      const entityRes = await fetchFn(workingDraft.endpoint, {
-        method: workingDraft.method,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...workingDraft.payload,
-          clientDraftId: workingDraft.clientDraftId,
-        }),
-      });
+        await uploadPendingPhotos(resolvedServerEntityId);
+        if (hitAuthExpired) {
+          await db.put(OFFLINE_STORE_NAME, {
+            ...workingDraft,
+            photos: updatedPhotos,
+            syncStatus: 'PERLU_MASUK_ULANG',
+            lastError:
+              'Sesi berakhir saat mengunggah foto. Masuk ulang untuk melanjutkan pengiriman.',
+            updatedAt: new Date().toISOString(),
+          });
+          const rem = await db.count(OFFLINE_STORE_NAME);
+          return {
+            status: 'AUTH_REQUIRED',
+            syncedCount,
+            failedCount,
+            remainingCount: rem,
+          };
+        }
+      } else {
+        // Pembaruan entitas yang sudah ada (mis. PATCH jadwal L2T yang mensyaratkan foto bukti sudah masuk lebih dulu)
+        await uploadPendingPhotos(resolvedServerEntityId);
+        if (hitAuthExpired) {
+          await db.put(OFFLINE_STORE_NAME, {
+            ...workingDraft,
+            photos: updatedPhotos,
+            syncStatus: 'PERLU_MASUK_ULANG',
+            lastError:
+              'Sesi berakhir saat mengunggah foto. Masuk ulang untuk melanjutkan pengiriman.',
+            updatedAt: new Date().toISOString(),
+          });
+          const rem = await db.count(OFFLINE_STORE_NAME);
+          return {
+            status: 'AUTH_REQUIRED',
+            syncedCount,
+            failedCount,
+            remainingCount: rem,
+          };
+        }
 
-      if (entityRes.status === 401) {
-        await db.put(OFFLINE_STORE_NAME, {
-          ...workingDraft,
-          syncStatus: 'PERLU_MASUK_ULANG',
-          lastError:
-            'Sesi berakhir sebelum pembaruan tersimpan. Masuk ulang untuk melanjutkan.',
-          updatedAt: new Date().toISOString(),
-        });
-        const rem = await db.count(OFFLINE_STORE_NAME);
-        return {
-          status: 'AUTH_REQUIRED',
-          syncedCount,
-          failedCount,
-          remainingCount: rem,
-        };
-      }
-
-      if (!entityRes.ok) {
-        const errJson = (await entityRes.json().catch(() => ({}))) as {
-          message?: string;
-        };
-        throw new Error(
-          errJson.message ?? 'Gagal menyinkronkan pembaruan ke server.'
-        );
+        const okEntity = await sendMainEntityMutation();
+        if (!okEntity) {
+          const rem = await db.count(OFFLINE_STORE_NAME);
+          return {
+            status: 'AUTH_REQUIRED',
+            syncedCount,
+            failedCount,
+            remainingCount: rem,
+          };
+        }
       }
 
       // Berhasil penuh -> hapus draf dari IndexedDB

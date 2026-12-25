@@ -189,12 +189,12 @@ Total **64 FR**, **92 endpoint API**, dan **88 test case** dibagi menjadi **10 s
   - Penyimpanan draf offline & foto survei wajib memakai **IndexedDB (`idb`)** di `src/lib/offline-queue.ts` (bukan `localStorage`), dengan kompresi gambar klien, `clientDraftId` untuk mencegah duplikat saat *retry* parsial, dan penanganan HTTP `401` (sesi kedaluwarsa saat offline) tanpa menghapus draf lokal.
   - Impor mWater wajib 2 tahap: `mode=preview` (validasi semua baris, simpan batch `PRATINJAU` & `import_errors`) lalu `mode=commit` (hanya baris valid yang masuk).
 - **Checklist FR:**
-  - [ ] FR-SRV-01 (Wajib) Formulir survei calon pelanggan mobile-first (≤390px).
-  - [ ] FR-SRV-02 (Wajib) Pengambilan koordinat GPS (`decimal(10,7)`) & foto tangki septik/lingkungan.
-  - [ ] FR-SRV-03 (Wajib) Pencatatan kesediaan berlangganan & tautan tindak lanjut ke `FR-PLG-06`.
-  - [ ] FR-SRV-04 (Penting) Pemeriksaan hasil survei & penugasan survei ulang oleh pengawas.
-  - [ ] FR-SRV-05 (Penting) Impor data survei mWater dengan pemetaan kolom, pratinjau, dan laporan kesalahan.
-  - [ ] FR-SRV-06 (Pelengkap) Simpan draf offline IndexedDB dan lanjutkan sebelum dikirim.
+  - [x] FR-SRV-01 (Wajib) Formulir survei calon pelanggan mobile-first (≤390px).
+  - [x] FR-SRV-02 (Wajib) Pengambilan koordinat GPS (`decimal(10,7)`) & foto tangki septik/lingkungan.
+  - [x] FR-SRV-03 (Wajib) Pencatatan kesediaan berlangganan & tautan tindak lanjut ke `FR-PLG-06`.
+  - [x] FR-SRV-04 (Penting) Pemeriksaan hasil survei & penugasan survei ulang oleh pengawas.
+  - [x] FR-SRV-05 (Penting) Impor data survei mWater dengan pemetaan kolom, pratinjau, dan laporan kesalahan.
+  - [x] FR-SRV-06 (Pelengkap) Simpan draf offline IndexedDB dan lanjutkan sebelum dikirim.
 - **Test Case Wajib Lulus (Vitest):** `TC-FR-033` s.d. `TC-FR-038`, `TC-BR-008`, `TC-NFR-008`.
 
 ---

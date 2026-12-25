@@ -143,7 +143,7 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     iconName: 'ClipboardCheck',
     group: 'OPERASIONAL',
     allowedRoles: ['ADMIN', 'OPERATOR', 'SURVEYOR', 'CS', 'PENGAWAS', 'PIMPINAN'],
-    availableInCurrentPhase: false,
+    availableInCurrentPhase: true,
     mobilePriorityFor: ['SURVEYOR'],
   },
   {
